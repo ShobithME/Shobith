@@ -9,15 +9,20 @@ export type GithubRepo = {
 
 export type SiteSettings = {
   name: string;
+  displayName: string;
   heroKicker: string;
   heroTagline: string;
   heroIntro: string;
   aboutBio: string;
   aboutConnection: string;
+  roleTitle: string;
+  roleCompany: string;
   githubUsername: string;
   githubUrl: string;
   instagramHandle: string;
   instagramUrl: string;
+  linkedinUrl: string;
+  linkedinLabel: string;
 };
 
 export type SiteContent = {

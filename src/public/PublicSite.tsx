@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { siteContent } from "../../content";
+import LegoText from "../components/LegoText";
 import { useTheme } from "../hooks/useTheme";
 
 const NAV = [
@@ -41,14 +42,18 @@ export default function PublicSite() {
         <div className="hero-orb hero-orb-a" />
         <div className="hero-orb hero-orb-b" />
         <p className="kicker">{settings.heroKicker}</p>
-        <h1>
-          <span>SHO</span>
-          <span className="hero-shift">BITH</span>
-        </h1>
+        <LegoText as="h1" text={settings.displayName} trigger="load" />
         <div className="hero-row">
           <p className="hero-tagline">{settings.heroTagline}</p>
           <p className="hero-intro">{settings.heroIntro}</p>
         </div>
+        <a className="role-card" href={settings.linkedinUrl} target="_blank" rel="noreferrer">
+          <p className="kicker">Now</p>
+          <h2>{settings.roleTitle}</h2>
+          <p>
+            {settings.roleCompany} · LinkedIn
+          </p>
+        </a>
         <div className="hero-actions">
           <a className="solid-btn" href="#work">
             See the work
@@ -72,7 +77,7 @@ export default function PublicSite() {
       <section className="section work" id="work">
         <div className="section-head">
           <p className="kicker">01 / Work</p>
-          <h2>The portfolio</h2>
+          <LegoText as="h2" text="The portfolio" />
           <p>Two public projects, one GitHub home. Open a repo, or jump to the live build.</p>
         </div>
         <a className="profile-banner" href={settings.githubUrl} target="_blank" rel="noreferrer">
@@ -90,7 +95,7 @@ export default function PublicSite() {
               <div className="project-index">0{index + 1}</div>
               <div>
                 <p className="kicker">{repo.language}</p>
-                <h3>{repo.name}</h3>
+                <LegoText as="h3" text={repo.name} />
                 <p>{repo.description}</p>
                 <div className="card-actions">
                   <a className="solid-btn" href={repo.repoUrl} target="_blank" rel="noreferrer">
@@ -112,7 +117,7 @@ export default function PublicSite() {
         <div className="about-grid">
           <div>
             <p className="kicker">02 / About</p>
-            <h2>One portfolio, one name.</h2>
+            <LegoText as="h2" text="One portfolio, one name." />
             <p className="about-bio">{settings.aboutBio}</p>
             <p className="about-connection">{settings.aboutConnection}</p>
           </div>
@@ -124,6 +129,10 @@ export default function PublicSite() {
             <a className="social-card instagram" href={settings.instagramUrl} target="_blank" rel="noreferrer">
               <span>Instagram</span>
               <strong>@{settings.instagramHandle}</strong>
+            </a>
+            <a className="social-card linkedin" href={settings.linkedinUrl} target="_blank" rel="noreferrer">
+              <span>LinkedIn</span>
+              <strong>{settings.linkedinLabel}</strong>
             </a>
           </div>
         </div>
