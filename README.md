@@ -1,6 +1,6 @@
-# Shobith — personal studio site
+# Shobith — portfolio
 
-A personal website for Shobith covering photography, music, video post-production, and story writing.
+A personal portfolio for Shobith.
 
 ## Run locally
 
@@ -18,13 +18,9 @@ npm start
 
 ## Editing content
 
-All public copy and media references live in version-controlled files. Edit these, then commit the change:
+Public copy and project links live in version-controlled files. Edit these, then commit the change:
 
-- `content/site.ts` — name, hero, About text, contact, GitHub, Instagram
-- `content/photos.ts` — photography gallery
-- `content/music.ts` — tracks
-- `content/videos.ts` — post-production projects
-- `content/stories.ts` — stories and essays
-- `public/media/` — photographs, covers, reels, and stills
+- `content/site.ts` — name, hero, About, GitHub, Instagram, and portfolio projects
+- `public/media/github-avatar.png` — GitHub avatar
 
 About social links are only GitHub (`https://github.com/ShobithME`) and Instagram (`@shobith_lark`).

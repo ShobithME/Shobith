@@ -1,16 +1,10 @@
-# Site content
+# Portfolio content
 
-Edit these files to update the public website, then commit the change.
+Edit `site.ts` to update the public site, then commit the change.
 
-| File | What it controls |
-| --- | --- |
-| `site.ts` | Name, hero, About, contact, GitHub, Instagram, repositories |
-| `photos.ts` | Photography gallery |
-| `music.ts` | Music tracks |
-| `videos.ts` | Video post-production projects |
-| `stories.ts` | Stories and essays |
+- Name, hero, About
+- GitHub username and profile URL
+- Instagram handle and URL
+- Portfolio projects: Subsight and aura-inspector
 
-Media files belong in `public/media/`. Point each `src`, `cover`, `poster`, `videoUrl`, `beforeSrc`, or `afterSrc` at a path such as `/media/photo-alpenglow.jpg`.
-
-Instagram is stored as `instagramHandle: "shobith_lark"` and `instagramUrl: "https://instagram.com/shobith_lark"`.
 About social links should remain GitHub and Instagram only.

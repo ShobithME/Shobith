@@ -2,17 +2,14 @@ import type { GithubRepo, SiteSettings } from "./types";
 
 export const settings: SiteSettings = {
   name: "Shobith",
-  heroKicker: "Photographer · Composer · Colourist · Writer",
-  heroTagline: "Light, sound, frame, and story — held in the same pair of hands.",
+  heroKicker: "Personal portfolio",
+  heroTagline: "Selected work, shipped in public.",
   heroIntro:
-    "I make photographs that wait for the right quiet, music that sits under a scene, cuts that find the pulse of a moment, and stories that stay after the last line.",
+    "This is Shobith’s portfolio: a tight set of projects and the GitHub trail behind them.",
   aboutBio:
-    "I am Shobith. My work lives at the crossing of four crafts: photography, music, video post-production, and story writing. Each one trains the others — a frame teaches timing, a melody teaches pace, a grade teaches mood, and a sentence teaches what to leave out.",
+    "I am Shobith. This site is my portfolio — the work I put out, the repos behind it, and the places to find me.",
   aboutConnection:
-    "A photograph is a still story. A score is the weather inside a scene. An edit is the sentence structure of moving pictures. Writing is how I name what the other three already know. I keep all four close so none of them goes numb.",
-  contactEmail: "hello@shobith.studio",
-  contactNote:
-    "For commissions, collaborations, or a quiet conversation about a frame, a cue, a cut, or a page.",
+    "Two public projects sit at the centre of the work: Subsight and aura-inspector. Both live on GitHub, and aura-inspector is also live on the web.",
   githubUsername: "ShobithME",
   githubUrl: "https://github.com/ShobithME",
   instagramHandle: "shobith_lark",
@@ -24,7 +21,7 @@ export const repos: GithubRepo[] = [
     id: "repo-subsight",
     name: "Subsight",
     description:
-      "Subtitle automation QC system — a TypeScript platform for timed-text quality control in video post-production.",
+      "A TypeScript subtitle and caption quality-control platform. Upload a timed-text file, run the QC suite, and review the result in one place.",
     language: "TypeScript",
     repoUrl: "https://github.com/ShobithME/Subsight",
     liveUrl: "",
