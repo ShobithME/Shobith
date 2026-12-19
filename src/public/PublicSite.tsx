@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { siteContent } from "../../content";
+import LegoFrame from "../components/LegoFrame";
 import LegoText from "../components/LegoText";
 import { useTheme } from "../hooks/useTheme";
 
@@ -9,12 +10,40 @@ const NAV = [
 ] as const;
 
 export default function PublicSite() {
-  const { theme, toggle } = useTheme();
+  const { theme, wave, toggle } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const { settings, repos } = siteContent;
 
+  useEffect(() => {
+    const scrollToHash = () => {
+      const id = window.location.hash.replace("#", "");
+      if (!id) return;
+      if (id === "top") {
+        document.querySelector(".site")?.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    scrollToHash();
+    window.addEventListener("hashchange", scrollToHash);
+    return () => window.removeEventListener("hashchange", scrollToHash);
+  }, []);
+
   return (
-    <div className="site">
+    <div
+      className="site"
+      onClick={(event) => {
+        const link = (event.target as HTMLElement).closest("a[href^='#']");
+        const id = link?.getAttribute("href")?.slice(1);
+        if (!id) return;
+        if (id === "top") {
+          event.currentTarget.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+        document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }}
+    >
+      <LegoFrame wave={wave} />
       <div className="grain" aria-hidden="true" />
       <header className="nav">
         <a className="brand" href="#top">

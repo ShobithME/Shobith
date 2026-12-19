@@ -1,3 +1,9 @@
+:root {
+  --lego-tile: 18px;
+  --lego-rows: 2;
+  --lego-frame: calc(var(--lego-tile) * var(--lego-rows));
+}
+
 :root,
 [data-theme="dark"] {
   --bg: #12061c;
@@ -36,7 +42,7 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-html, body { overflow-x: clip; }
+html, body, #root { height: 100%; overflow: hidden; }
 body {
   margin: 0;
   background:
@@ -55,6 +61,13 @@ h1, h2, h3 { font-family: Syne, sans-serif; font-weight: 800; line-height: 0.9; 
 h2 { font-size: clamp(1.7rem, 4.2vw, 2.8rem); }
 h3 { font-size: clamp(1.35rem, 3vw, 2rem); }
 
+.site {
+  position: fixed;
+  inset: var(--lego-frame);
+  overflow: auto;
+  scroll-behavior: smooth;
+}
+
 .grain {
   pointer-events: none;
   position: fixed;
@@ -64,6 +77,87 @@ h3 { font-size: clamp(1.35rem, 3vw, 2rem); }
   background-image: radial-gradient(rgba(255,255,255,0.7) 0.6px, transparent 0.6px);
   background-size: 3px 3px;
 }
+
+.lego-frame {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 24;
+}
+.lego-edge {
+  position: absolute;
+  overflow: hidden;
+  background: #141414;
+}
+.lego-track {
+  display: grid;
+}
+.lego-edge-top,
+.lego-edge-bottom {
+  left: 0;
+  right: 0;
+  height: var(--lego-frame);
+}
+.lego-edge-top { top: 0; }
+.lego-edge-bottom { bottom: 0; }
+.lego-edge-top .lego-track,
+.lego-edge-bottom .lego-track {
+  width: max-content;
+  grid-template-columns: repeat(120, var(--lego-tile));
+  grid-template-rows: repeat(3, var(--lego-tile));
+}
+.lego-edge-top .lego-track { animation: lego-track-down 1.7s linear infinite; }
+.lego-edge-bottom .lego-track { animation: lego-track-up 1.7s linear infinite; }
+.lego-edge-left,
+.lego-edge-right {
+  top: var(--lego-frame);
+  bottom: var(--lego-frame);
+  width: var(--lego-frame);
+}
+.lego-edge-left { left: 0; }
+.lego-edge-right { right: 0; }
+.lego-edge-left .lego-track,
+.lego-edge-right .lego-track {
+  height: max-content;
+  grid-auto-flow: column;
+  grid-template-columns: repeat(3, var(--lego-tile));
+  grid-template-rows: repeat(120, var(--lego-tile));
+}
+.lego-edge-left .lego-track { animation: lego-track-right 1.7s linear infinite; }
+.lego-edge-right .lego-track { animation: lego-track-left 1.7s linear infinite; }
+.lego-tile {
+  position: relative;
+  width: var(--lego-tile);
+  height: var(--lego-tile);
+  border-radius: 3px;
+  background: var(--tile-light);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.22);
+}
+.lego-tile::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  left: 5px;
+  top: 4px;
+  border-radius: 50%;
+  background: inherit;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 1px 0 rgba(0, 0, 0, 0.18);
+}
+.lego-tile.red { --tile-light: #d01012; --tile-dark: #6a1520; }
+.lego-tile.blue { --tile-light: #0055bf; --tile-dark: #12305f; }
+.lego-tile.green { --tile-light: #00852b; --tile-dark: #0f3d24; }
+[data-theme="dark"] .lego-tile { background: var(--tile-dark); }
+.lego-frame.is-waving .lego-tile {
+  transition: background-color 0.42s ease;
+  transition-delay: var(--wave-delay);
+}
+.lego-frame.to-dark .lego-tile { background: var(--tile-dark); }
+.lego-frame.to-light .lego-tile { background: var(--tile-light); }
 
 .nav {
   position: sticky;
@@ -92,18 +186,27 @@ h3 { font-size: clamp(1.35rem, 3vw, 2rem); }
 .nav-actions { display: flex; gap: 0.5rem; }
 .menu-btn { display: none; }
 
+#top, #work, #about { scroll-margin-top: 4.6rem; }
+
 .hero {
   position: relative;
-  min-height: 100vh;
-  padding: 7rem 5vw 4rem;
+  min-height: calc(100% - 4.2rem);
+  padding: 4.6rem 5vw 2.4rem;
   overflow: hidden;
 }
 .hero-orb {
   position: absolute;
+  z-index: 0;
   border-radius: 50%;
   filter: blur(8px);
   animation: float 7s ease-in-out infinite;
+  pointer-events: none;
 }
+.hero > :not(.hero-orb):not(.sticker) {
+  position: relative;
+  z-index: 1;
+}
+.sticker { z-index: 1; }
 .hero-orb-a {
   width: 280px;
   height: 280px;
@@ -150,7 +253,7 @@ h3 { font-size: clamp(1.35rem, 3vw, 2rem); }
   grid-template-columns: 1.1fr 0.9fr;
   gap: 2rem;
   max-width: 58rem;
-  margin: 1.6rem 0 1.8rem;
+  margin: 1.2rem 0 1.3rem;
 }
 .hero-tagline { font-size: clamp(1.4rem, 3vw, 2.1rem); font-weight: 700; margin: 0; }
 .hero-intro { color: var(--muted); margin: 0; font-size: 1.05rem; }
@@ -158,7 +261,7 @@ h3 { font-size: clamp(1.35rem, 3vw, 2rem); }
 .role-card {
   display: block;
   max-width: 36rem;
-  margin: 0 0 1.4rem;
+  margin: 0 0 1.1rem;
   padding: 1rem 1.15rem;
   border: 2px solid var(--line);
   border-radius: 1.3rem;
@@ -194,6 +297,9 @@ h3 { font-size: clamp(1.35rem, 3vw, 2rem); }
   animation-delay: -1.6s;
 }
 
+.hero .ghost-btn {
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+}
 .ghost-btn, .solid-btn, .social-card {
   border: 2px solid var(--line);
   background: transparent;
@@ -292,8 +398,9 @@ h3 { font-size: clamp(1.35rem, 3vw, 2rem); }
 .social-card { width: 100%; max-width: 100%; }
 .social-card strong {
   font-family: Syne, sans-serif;
-  font-size: clamp(1.35rem, 6.4vw, 2rem);
-  overflow-wrap: anywhere;
+  font-size: clamp(1.05rem, 4.8vw, 2rem);
+  overflow-wrap: normal;
+  word-break: keep-all;
 }
 .social-card.github { background: var(--purple); color: white; border-color: transparent; }
 .social-card.instagram { background: var(--pink); color: white; border-color: transparent; }
@@ -343,8 +450,37 @@ input, textarea {
   68% { opacity: 1; transform: translateY(0.12em) rotate(5deg) scale(1.06); }
   100% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
 }
+@keyframes lego-track-down {
+  from { transform: translateY(calc(var(--lego-tile) * -1)); }
+  to { transform: translateY(0); }
+}
+@keyframes lego-track-up {
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(var(--lego-tile) * -1)); }
+}
+@keyframes lego-track-right {
+  from { transform: translateX(calc(var(--lego-tile) * -1)); }
+  to { transform: translateX(0); }
+}
+@keyframes lego-track-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(var(--lego-tile) * -1)); }
+}
 
 @media (max-width: 900px) {
+  :root {
+    --lego-tile: 13px;
+  }
+  .lego-tile::after {
+    width: 6px;
+    height: 6px;
+    left: 3.5px;
+    top: 3px;
+  }
+  .lego-edge-top .lego-track,
+  .lego-edge-bottom .lego-track {
+    grid-template-columns: repeat(120, var(--lego-tile));
+  }
   .nav-links {
     display: none;
     position: absolute;
@@ -366,11 +502,12 @@ input, textarea {
     transform: rotate(-6deg);
   }
   .project-card, .tilt-left, .tilt-right { transform: none; }
-  .hero { padding-top: 5.5rem; }
-  .hero h1 { font-size: clamp(2.4rem, 12vw, 3.6rem); }
+  .hero { padding-top: 5.5rem; padding-bottom: 5.5rem; }
+  .hero h1 { font-size: clamp(1.9rem, 9.4vw, 2.8rem); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track, .hero-orb, .sticker, .lego-text.is-in .lego-letter { animation: none; }
+  .marquee-track, .hero-orb, .sticker, .lego-text.is-in .lego-letter, .lego-track { animation: none; }
   .lego-letter { opacity: 1; transform: none; }
+  .lego-frame.is-waving .lego-tile { transition: none; }
 }
