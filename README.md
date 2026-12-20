@@ -28,7 +28,7 @@ About social links are GitHub (`https://github.com/ShobithME`), Instagram (`@sho
 
 ## Writing
 
-The Writing section loads posts from the diario duet Substack feed at `https://diarioduet.substack.com/feed`. The site server fetches that feed when `/api/writing` is requested and keeps the result for 5 minutes, so a new post appears without editing the site code. If the feed cannot be reached, the page shows a link to `https://substack.com/@diarioduet`.
+The Writing section loads posts from the diario duet Substack feed at `https://diarioduet.substack.com/feed`. `/api/writing` fetches that feed and keeps the result for 5 minutes, so a new post appears without editing the site code. Publication links go to `https://diarioduet.substack.com`. If the feed cannot be reached, the page shows a link to that publication.
 
 ## Game
 

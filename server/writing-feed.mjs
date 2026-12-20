@@ -1,4 +1,5 @@
 const FEED_URL = "https://diarioduet.substack.com/feed";
+const PUBLICATION_URL = "https://diarioduet.substack.com";
 const CACHE_MS = 5 * 60 * 1000;
 const EXCERPT_LENGTH = 220;
 
@@ -90,7 +91,7 @@ export async function getWritingFeed() {
         description:
           parsed.description ||
           "A quiet corner of the internet where two hearts document the days they'll one day miss. One memory at a time.",
-        url: "https://substack.com/@diarioduet",
+        url: PUBLICATION_URL,
       },
       posts: parsed.posts,
     };
@@ -108,7 +109,7 @@ export async function getWritingFeed() {
         title: "diario duet",
         description:
           "A quiet corner of the internet where two hearts document the days they'll one day miss. One memory at a time.",
-        url: "https://substack.com/@diarioduet",
+        url: PUBLICATION_URL,
       },
       posts: [],
       error: error instanceof Error ? error.message : "Feed unavailable",

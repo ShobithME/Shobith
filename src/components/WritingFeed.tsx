@@ -59,7 +59,7 @@ export default function WritingFeed() {
     };
   }, []);
 
-  const publicationUrl = data?.publication.url || "https://substack.com/@diarioduet";
+  const publicationUrl = data?.publication.url || "https://diarioduet.substack.com";
   const publicationTitle = data?.publication.title || "diario duet";
   const publicationDescription =
     data?.publication.description ||
