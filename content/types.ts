@@ -26,9 +26,17 @@ export type SiteSettings = {
   linkedinLabel: string;
 };
 
+export type GameInfo = {
+  title: string;
+  tagline: string;
+  description: string;
+  playUrl: string;
+};
+
 export type SiteContent = {
   settings: SiteSettings;
   repos: GithubRepo[];
   projects: GithubRepo[];
   quotes: PhilosophicalQuote[];
+  game: GameInfo;
 };

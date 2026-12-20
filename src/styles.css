@@ -137,7 +137,7 @@ body.wipe-lock .nav {
 .nav-actions { display: flex; gap: 0.5rem; }
 .menu-btn { display: none; }
 
-#top, #work, #projects, #about, #writing { scroll-margin-top: 4.6rem; }
+#top, #work, #projects, #game, #about, #writing { scroll-margin-top: 4.6rem; }
 
 .hero {
   position: relative;
@@ -446,6 +446,48 @@ body.wipe-lock .nav {
 .section { padding: 6rem 5vw; }
 .section-head { max-width: 40rem; margin-bottom: 2rem; }
 .section-head p, .about-bio, .about-connection, .project-card p, .profile-banner p { color: var(--muted); }
+.section-head .game-tagline {
+  color: var(--text);
+  font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 0 0 0.75rem;
+}
+.game-panel {
+  display: grid;
+  gap: 1rem;
+  max-width: 100%;
+}
+.game-fallback {
+  margin: 0;
+  max-width: 42rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.game-fallback a {
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.game-frame-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  border: 2px solid var(--line);
+  border-radius: 1.8rem;
+  background: #1a0f0a;
+  box-shadow: var(--shadow);
+}
+.game-frame {
+  display: block;
+  width: 100%;
+  height: min(78vh, 760px);
+  min-height: 540px;
+  border: 0;
+  background: #1a0f0a;
+}
+.game { padding-bottom: 4.5rem; }
 
 .profile-banner {
   display: grid;
@@ -641,6 +683,12 @@ input, textarea {
   }
   .menu-btn { display: inline-flex; }
   .about-grid, .project-card, .profile-banner { grid-template-columns: 1fr; }
+  .game { padding-left: 3.5vw; padding-right: 3.5vw; }
+  .game-frame {
+    height: min(88vh, 780px);
+    min-height: 640px;
+  }
+  .game-frame-wrap { border-radius: 1.3rem; }
   .sticker-a { right: 5vw; bottom: 8%; }
   .sticker-b {
     position: static;

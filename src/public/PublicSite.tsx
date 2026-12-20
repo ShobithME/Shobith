@@ -10,6 +10,7 @@ import { useTheme } from "../hooks/useTheme";
 const NAV = [
   ["Work", "work"],
   ["Projects", "projects"],
+  ["Game", "game"],
   ["Writing", "writing"],
   ["About", "about"],
 ] as const;
@@ -25,7 +26,7 @@ export default function PublicSite() {
   const [rising, setRising] = useState<string | null>(null);
   const wipeRef = useRef<TabWipeHandle>(null);
   const switching = useRef(false);
-  const { settings, repos, projects, quotes } = siteContent;
+  const { settings, repos, projects, quotes, game } = siteContent;
 
   useEffect(() => {
     const hash = window.location.hash.replace("#", "");
@@ -205,9 +206,42 @@ export default function PublicSite() {
         </div>
       </section>
 
+      <section className={sectionClass("section game", "game")} id="game">
+        <div className="section-head">
+          <p className="kicker">03 / Game</p>
+          <LegoText as="h2" text={game.title} />
+          <p className="game-tagline">{game.tagline}</p>
+          <p>{game.description}</p>
+        </div>
+        <div className="game-panel">
+          <div className="card-actions">
+            <a className="solid-btn" href={game.playUrl} target="_blank" rel="noreferrer">
+              Play Chai Shop
+            </a>
+          </div>
+          <p className="game-fallback">
+            Play in the frame below with touch on mobile, or mouse and keyboard on PC. If the game
+            does not load, use Play Chai Shop to open{" "}
+            <a href={game.playUrl} target="_blank" rel="noreferrer">
+              {game.playUrl}
+            </a>
+            .
+          </p>
+          <div className="game-frame-wrap">
+            <iframe
+              className="game-frame"
+              src={game.playUrl}
+              title="Chai Shop game"
+              allow="autoplay; fullscreen; gamepad"
+              allowFullScreen
+            />
+          </div>
+        </div>
+      </section>
+
       <section className={sectionClass("section writing", "writing")} id="writing">
         <div className="section-head">
-          <p className="kicker">03 / Writing</p>
+          <p className="kicker">04 / Writing</p>
           <LegoText as="h2" text="Writing" />
         </div>
         <WritingFeed />
@@ -216,7 +250,7 @@ export default function PublicSite() {
       <section className={sectionClass("section about", "about")} id="about">
         <div className="about-grid">
           <div>
-            <p className="kicker">04 / About</p>
+            <p className="kicker">05 / About</p>
             <LegoText as="h2" text="One portfolio, one name." />
             <p className="about-bio">{settings.aboutBio}</p>
             <p className="about-connection">{settings.aboutConnection}</p>

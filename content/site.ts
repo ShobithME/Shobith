@@ -1,4 +1,4 @@
-import type { GithubRepo, SiteSettings } from "./types";
+import type { GameInfo, GithubRepo, SiteSettings } from "./types";
 
 export const settings: SiteSettings = {
   name: "Shobith",
@@ -41,6 +41,14 @@ export const repos: GithubRepo[] = [
     liveUrl: "https://aura-inspector.vercel.app",
   },
 ];
+
+export const game: GameInfo = {
+  title: "Chai Shop",
+  tagline: "Your dream job to leave corporate.",
+  description:
+    "A 2D browser game playable on mobile and PC. Serve chai, keep the stall moving, and play it here or open it in a new tab.",
+  playUrl: "https://chai-shop-aura.vercel.app",
+};
 
 export const projects: GithubRepo[] = [
   {
