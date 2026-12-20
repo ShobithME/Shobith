@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { siteContent } from "../../content";
 import LegoText from "../components/LegoText";
 import QuoteRotator from "../components/QuoteRotator";
 import SamuraiDuel from "../components/SamuraiDuel";
+import TabWipe, { type TabWipeHandle } from "../components/TabWipe";
 import WritingFeed from "../components/WritingFeed";
 import { useTheme } from "../hooks/useTheme";
 
@@ -13,14 +14,63 @@ const NAV = [
   ["About", "about"],
 ] as const;
 
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 export default function PublicSite() {
   const { theme, toggle } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<string | null>(null);
+  const [rising, setRising] = useState<string | null>(null);
+  const wipeRef = useRef<TabWipeHandle>(null);
+  const switching = useRef(false);
   const { settings, repos, projects, quotes } = siteContent;
+
+  useEffect(() => {
+    const hash = window.location.hash.replace("#", "");
+    if (NAV.some(([, id]) => id === hash)) setActiveTab(hash);
+  }, []);
+
+  useEffect(() => {
+    if (!rising) return;
+    const timer = window.setTimeout(() => setRising(null), 900);
+    return () => window.clearTimeout(timer);
+  }, [rising]);
+
+  function landOn(id: string, rise: boolean) {
+    const target = document.getElementById(id);
+    if (!target) return;
+    target.scrollIntoView({ behavior: "auto", block: "start" });
+    window.history.replaceState(null, "", `#${id}`);
+    if (rise) setRising(id);
+  }
+
+  function openTab(event: MouseEvent<HTMLAnchorElement>, id: string) {
+    event.preventDefault();
+    if (switching.current) return;
+    setMenuOpen(false);
+    setActiveTab(id);
+    if (prefersReducedMotion() || !wipeRef.current) {
+      landOn(id, false);
+      return;
+    }
+    switching.current = true;
+    void wipeRef.current
+      .play(() => landOn(id, true))
+      .finally(() => {
+        switching.current = false;
+      });
+  }
+
+  function sectionClass(base: string, id: string) {
+    return rising === id ? `${base} is-rising` : base;
+  }
 
   return (
     <div className="site">
       <div className="grain" aria-hidden="true" />
+      <TabWipe ref={wipeRef} />
       <header className="nav">
         <a className="brand" href="#top">
           <span className="brand-mark" />
@@ -28,7 +78,13 @@ export default function PublicSite() {
         </a>
         <nav className={menuOpen ? "nav-links open" : "nav-links"}>
           {NAV.map(([label, id]) => (
-            <a key={id} href={`#${id}`} onClick={() => setMenuOpen(false)}>
+            <a
+              key={id}
+              href={`#${id}`}
+              className={activeTab === id ? "active" : undefined}
+              aria-current={activeTab === id ? "page" : undefined}
+              onClick={(event) => openTab(event, id)}
+            >
               {label}
             </a>
           ))}
@@ -76,7 +132,7 @@ export default function PublicSite() {
         </div>
       </div>
 
-      <section className="section work" id="work">
+      <section className={sectionClass("section work", "work")} id="work">
         <div className="section-head">
           <p className="kicker">01 / Work</p>
           <LegoText as="h2" text="The portfolio" />
@@ -112,7 +168,7 @@ export default function PublicSite() {
         </div>
       </section>
 
-      <section className="section projects" id="projects">
+      <section className={sectionClass("section projects", "projects")} id="projects">
         <div className="section-head">
           <p className="kicker">02 / Projects</p>
           <LegoText as="h2" text="Projects" />
@@ -145,7 +201,7 @@ export default function PublicSite() {
         </div>
       </section>
 
-      <section className="section writing" id="writing">
+      <section className={sectionClass("section writing", "writing")} id="writing">
         <div className="section-head">
           <p className="kicker">03 / Writing</p>
           <LegoText as="h2" text="Writing" />
@@ -153,7 +209,7 @@ export default function PublicSite() {
         <WritingFeed />
       </section>
 
-      <section className="section about" id="about">
+      <section className={sectionClass("section about", "about")} id="about">
         <div className="about-grid">
           <div>
             <p className="kicker">04 / About</p>
