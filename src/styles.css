@@ -108,7 +108,7 @@ h3 { font-size: clamp(1.35rem, 3vw, 2rem); }
   animation: float 7s ease-in-out infinite;
   pointer-events: none;
 }
-.hero > :not(.hero-orb):not(.sticker) {
+.hero > :not(.hero-orb):not(.sticker):not(.samurai-duel) {
   position: relative;
   z-index: 1;
 }
@@ -205,6 +205,93 @@ h3 { font-size: clamp(1.35rem, 3vw, 2rem); }
   overflow: visible;
   overflow-wrap: break-word;
 }
+.samurai-duel {
+  position: absolute;
+  z-index: 1;
+  right: 5vw;
+  top: 45%;
+  width: min(24vw, 260px);
+  pointer-events: none;
+  opacity: 0.88;
+}
+.samurai-duel svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.samurai-shadow { fill: color-mix(in srgb, var(--purple) 35%, transparent); }
+.samurai-leg,
+.samurai-robe,
+.samurai-sleeve,
+.samurai-head,
+.samurai-helm,
+.samurai-knot {
+  fill: var(--purple);
+  stroke: none;
+}
+.samurai-robe-alt,
+.samurai-sleeve-alt,
+.samurai-head-alt,
+.samurai-helm-alt,
+.samurai-knot-alt,
+.samurai-right .samurai-leg { fill: var(--pink); }
+.samurai-sash,
+.samurai-brim {
+  fill: none;
+  stroke: var(--lime);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.samurai-blade {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.samurai-hilt {
+  fill: none;
+  stroke: var(--lime);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+.samurai-left {
+  transform-box: fill-box;
+  transform-origin: 70% 100%;
+  animation: duel-left 6s ease-in-out infinite;
+}
+.samurai-right {
+  transform-box: fill-box;
+  transform-origin: 30% 100%;
+  animation: duel-right 6s ease-in-out infinite;
+}
+.samurai-arm-left {
+  transform-box: fill-box;
+  transform-origin: 0% 20%;
+  animation: duel-arm-left 6s ease-in-out infinite;
+}
+.samurai-arm-right {
+  transform-box: fill-box;
+  transform-origin: 100% 20%;
+  animation: duel-arm-right 6s ease-in-out infinite;
+}
+@keyframes duel-left {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(8px); }
+}
+@keyframes duel-right {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-8px); }
+}
+@keyframes duel-arm-left {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(10deg); }
+}
+@keyframes duel-arm-right {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-10deg); }
+}
+
 .sticker {
   position: absolute;
   padding: 0.55rem 0.9rem;
@@ -416,10 +503,11 @@ input, textarea {
     right: -18%;
     top: 46%;
   }
+  .samurai-duel { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track, .hero-orb, .sticker, .lego-text.is-in .lego-letter { animation: none; }
+  .marquee-track, .hero-orb, .sticker, .lego-text.is-in .lego-letter, .samurai-left, .samurai-right, .samurai-arm-left, .samurai-arm-right { animation: none; }
   .lego-letter { opacity: 1; transform: none; }
   .quote-rotator { transition: none; opacity: 1; transform: none; }
 }

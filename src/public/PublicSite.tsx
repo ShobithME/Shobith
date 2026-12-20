@@ -2,6 +2,7 @@ import { useState } from "react";
 import { siteContent } from "../../content";
 import LegoText from "../components/LegoText";
 import QuoteRotator from "../components/QuoteRotator";
+import SamuraiDuel from "../components/SamuraiDuel";
 import { useTheme } from "../hooks/useTheme";
 
 const NAV = [
@@ -59,6 +60,7 @@ export default function PublicSite() {
             @{settings.githubUsername}
           </a>
         </div>
+        <SamuraiDuel />
         <div className="sticker sticker-a">PORTFOLIO</div>
         <div className="sticker sticker-b">@{settings.instagramHandle}</div>
       </section>
