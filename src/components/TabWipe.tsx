@@ -4,12 +4,11 @@ export type TabWipeHandle = {
   play: (onCovered: () => void) => Promise<void>;
 };
 
-const FRAMES = 34;
-const COVER_MS = 720;
+const FRAMES = 36;
+const COVER_MS = 980;
 const UNCOVER_MS = 980;
-const PAPER = "#8b5cf6";
-const PAPER_DEEP = "#5b21b6";
-const FIBER = "#f3ead7";
+const PURPLE = "#785bc9";
+const PINK = "#e87acd";
 
 function hash(seed: number, index: number) {
   const value = Math.sin(seed * 12.9898 + index * 78.233) * 43758.5453;
@@ -27,115 +26,184 @@ function smoothNoise(seed: number, x: number) {
   return hash(seed, left) * (1 - blend) + hash(seed, left + 1) * blend;
 }
 
-function tearPoints(width: number, height: number, seed: number, narrow: boolean) {
-  const steps = Math.max(narrow ? 56 : 80, Math.round(width / (narrow ? 5 : 10)));
-  const startY = height * (narrow ? 0.41 : 0.33);
-  const endY = height * (narrow ? 0.59 : 0.67);
-  const points: [number, number][] = [];
+function torn(seed: number, t: number, amplitude: number) {
+  const lobe = (smoothNoise(seed, t * 2.4) - 0.48) * amplitude * 1.05;
+  const curve = (smoothNoise(seed + 4, t * 5.6) - 0.5) * amplitude * 0.52;
+  let bites = 0;
+  for (let index = 0; index < 9; index += 1) {
+    const center = 0.05 + hash(seed + 8, index) * 0.9;
+    const span = 0.034 + hash(seed + 9, index) * 0.055;
+    const distance = Math.abs(t - center);
+    if (distance >= span) continue;
+    const u = 1 - distance / span;
+    const falloff = u * u * (3 - 2 * u);
+    const depth = (hash(seed + 10, index) - 0.42) * amplitude * 0.78;
+    bites += depth * falloff;
+  }
+  return lobe + curve + bites;
+}
+
+function reachEdges(value: number, target: number, spread: number) {
+  const reach = Math.max(0, Math.min(1, (spread - 0.42) / 0.36));
+  const eased = reach * reach * (3 - 2 * reach);
+  return value + (target - value) * eased;
+}
+
+function topShape(width: number, height: number, grow: number, narrow: boolean) {
+  const progress = Math.min(1, grow);
+  const spread = progress ** 1.12;
+  const drop = Math.max(0, (progress - 0.22) / 0.78) ** 1.72;
+  const center = width * (narrow ? 0.4 : 0.33);
+  const half = width * (0.16 + spread * 0.96);
+  const topLeft = Math.max(-18, center - half * 1.28);
+  const topRight = Math.min(width + 18, center + half * 1.24);
+  const left = reachEdges(Math.max(-18, center - half * (0.74 + spread * 0.46)), -18, spread);
+  const right = reachEdges(Math.min(width + 18, center + half * (0.8 + spread * 0.48)), width + 18, spread);
+  const depth = height * (0.1 + drop * 1.18);
+  const steps = narrow ? 36 : 56;
+  const edge: [number, number][] = [];
 
   for (let index = 0; index <= steps; index += 1) {
     const t = index / steps;
-    const x = t * width;
-    const wander = (smoothNoise(seed, t * 5.1) - 0.5) * height * (narrow ? 0.032 : 0.046);
-    const chunk = (smoothNoise(seed + 4, t * 13) - 0.5) * height * 0.022;
-    const rough = (hash(seed + 7, index) - 0.5) * height * 0.01;
-    const nick = hash(seed + 9, Math.floor(index / 3)) > 0.8 ? (hash(seed + 10, index) - 0.5) * height * 0.024 : 0;
-    points.push([x, startY + (endY - startY) * t + wander + chunk + rough + nick]);
+    const x = right + (left - right) * t;
+    const y = depth + torn(21, t + drop * 0.15, height * (narrow ? 0.068 : 0.074));
+    edge.push([x, y]);
   }
-  return points;
+
+  const sideSteps = 18;
+  const rightSide: [number, number][] = [];
+  const leftSide: [number, number][] = [];
+  const rightBase = edge[0][1];
+  const leftBase = edge[edge.length - 1][1];
+  const sideAmp = width * 0.038;
+  for (let index = 1; index < sideSteps; index += 1) {
+    const t = index / sideSteps;
+    const rightX = topRight + (right - topRight) * t + (smoothNoise(33, t * 2.6) - 0.5) * sideAmp * 2 + (smoothNoise(34, t * 6.2) - 0.5) * sideAmp;
+    const leftX = left + (topLeft - left) * t + (smoothNoise(39, t * 2.6) - 0.5) * sideAmp * 2 + (smoothNoise(40, t * 6.2) - 0.5) * sideAmp;
+    rightSide.push([spread > 0.55 ? Math.max(rightX, width + 8) : rightX, -12 + (rightBase + 12) * t]);
+    leftSide.push([spread > 0.55 ? Math.min(leftX, -8) : leftX, leftBase * (1 - t) - 12 * t]);
+  }
+
+  return { left: topLeft, right: topRight, edge, rightSide, leftSide };
 }
 
-function offsetEdge(edge: [number, number][], amount: number, seed: number) {
-  return edge.map(([x, y], index) => {
-    const prev = edge[Math.max(0, index - 1)];
-    const next = edge[Math.min(edge.length - 1, index + 1)];
-    const dx = next[0] - prev[0];
-    const dy = next[1] - prev[1];
-    const length = Math.hypot(dx, dy) || 1;
-    const ragged = amount * (0.72 + smoothNoise(seed, index / 2.4) * 0.5);
-    return [x - (dy / length) * ragged, y + (dx / length) * ragged] as [number, number];
-  });
+function bottomShape(width: number, height: number, grow: number, narrow: boolean) {
+  const progress = Math.min(1, grow);
+  const spread = progress ** 1.12;
+  const drop = Math.max(0, (progress - 0.22) / 0.78) ** 1.72;
+  const center = width * (narrow ? 0.6 : 0.7);
+  const half = width * (0.17 + spread * 0.98);
+  const baseLeft = Math.max(-18, center - half * 1.24);
+  const baseRight = Math.min(width + 18, center + half * 1.28);
+  const left = reachEdges(Math.max(-18, center - half * (0.76 + spread * 0.48)), -18, spread);
+  const right = reachEdges(Math.min(width + 18, center + half * (0.72 + spread * 0.5)), width + 18, spread);
+  const rise = height * (0.1 + drop * 1.18);
+  const steps = narrow ? 36 : 56;
+  const edge: [number, number][] = [];
+
+  for (let index = 0; index <= steps; index += 1) {
+    const t = index / steps;
+    const x = left + (right - left) * t;
+    const y = height - rise + torn(47, t + drop * 0.2, height * (narrow ? 0.068 : 0.074));
+    edge.push([x, y]);
+  }
+
+  const sideSteps = 18;
+  const leftSide: [number, number][] = [];
+  const rightSide: [number, number][] = [];
+  const leftBase = edge[0][1];
+  const rightBase = edge[edge.length - 1][1];
+  const sideAmp = width * 0.038;
+  for (let index = 1; index < sideSteps; index += 1) {
+    const t = index / sideSteps;
+    const leftX = left + (baseLeft - left) * t + (smoothNoise(53, t * 2.6) - 0.5) * sideAmp * 2 + (smoothNoise(54, t * 6.2) - 0.5) * sideAmp;
+    const rightX = baseRight + (right - baseRight) * t + (smoothNoise(59, t * 2.6) - 0.5) * sideAmp * 2 + (smoothNoise(60, t * 6.2) - 0.5) * sideAmp;
+    leftSide.push([spread > 0.55 ? Math.min(leftX, -8) : leftX, leftBase + (height + 12 - leftBase) * t]);
+    rightSide.push([spread > 0.55 ? Math.max(rightX, width + 8) : rightX, height + 12 - (height + 12 - rightBase) * t]);
+  }
+
+  return { left: baseLeft, right: baseRight, edge, leftSide, rightSide };
 }
 
-function fillPiece(
+function fillTop(ctx: CanvasRenderingContext2D, shape: ReturnType<typeof topShape>) {
+  ctx.beginPath();
+  ctx.moveTo(shape.left, -12);
+  ctx.lineTo(shape.right, -12);
+  for (const [x, y] of shape.rightSide) ctx.lineTo(x, y);
+  for (const [x, y] of shape.edge) ctx.lineTo(x, y);
+  for (const [x, y] of shape.leftSide) ctx.lineTo(x, y);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function fillBottom(ctx: CanvasRenderingContext2D, height: number, shape: ReturnType<typeof bottomShape>) {
+  ctx.beginPath();
+  ctx.moveTo(shape.left, height + 12);
+  ctx.lineTo(shape.right, height + 12);
+  for (const [x, y] of shape.rightSide) ctx.lineTo(x, y);
+  for (let index = shape.edge.length - 1; index >= 0; index -= 1) {
+    ctx.lineTo(shape.edge[index][0], shape.edge[index][1]);
+  }
+  for (const [x, y] of shape.leftSide) ctx.lineTo(x, y);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function edgeY(edge: [number, number][], x: number) {
+  const points = edge[0][0] <= edge[edge.length - 1][0] ? edge : [...edge].reverse();
+  if (x < points[0][0] - 1 || x > points[points.length - 1][0] + 1) return null;
+  for (let index = 1; index < points.length; index += 1) {
+    const [x0, y0] = points[index - 1];
+    const [x1, y1] = points[index];
+    if (x > x1) continue;
+    const span = x1 - x0;
+    const t = span === 0 ? 0 : (x - x0) / span;
+    return y0 + (y1 - y0) * t;
+  }
+  return points[points.length - 1][1];
+}
+
+function sealMeeting(
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number,
-  edge: [number, number][],
-  side: "top" | "bottom",
-  color: string,
+  top: ReturnType<typeof topShape>,
+  bottom: ReturnType<typeof bottomShape>,
 ) {
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  if (side === "top") {
-    ctx.moveTo(-width, -height);
-    ctx.lineTo(width * 2, -height);
-    for (let index = edge.length - 1; index >= 0; index -= 1) ctx.lineTo(edge[index][0], edge[index][1]);
-  } else {
-    ctx.moveTo(-width, height * 2);
-    ctx.lineTo(width * 2, height * 2);
-    for (let index = edge.length - 1; index >= 0; index -= 1) ctx.lineTo(edge[index][0], edge[index][1]);
-  }
-  ctx.closePath();
-  ctx.fill();
-}
+  const limit = height * 0.2;
+  const samples = Math.max(64, Math.floor(width / 6));
+  let upper: [number, number][] = [];
+  let lower: [number, number][] = [];
 
-function drawFiberBorder(
-  ctx: CanvasRenderingContext2D,
-  edge: [number, number][],
-  side: "top" | "bottom",
-  seed: number,
-  unit: number,
-) {
-  const outward = side === "top" ? 1 : -1;
-  const rim = offsetEdge(edge, outward * 11 * unit, seed);
-  ctx.fillStyle = FIBER;
-  ctx.beginPath();
-  edge.forEach(([x, y], index) => {
-    if (index === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  });
-  for (let index = rim.length - 1; index >= 0; index -= 1) ctx.lineTo(rim[index][0], rim[index][1]);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.strokeStyle = FIBER;
-  ctx.lineCap = "round";
-  for (let index = 1; index < edge.length - 1; index += 1) {
-    if (hash(seed + 11, index) < 0.22) continue;
-    const [x, y] = edge[index];
-    const length = (7 + hash(seed + 12, index) * 16) * unit;
-    const tilt = (hash(seed + 13, index) - 0.5) * 1.2;
-    ctx.lineWidth = Math.max(0.8, (0.7 + hash(seed + 14, index)) * unit);
+  const flush = () => {
+    const span = upper.length > 1 ? upper[upper.length - 1][0] - upper[0][0] : 0;
+    if (upper.length < 2 || span < width * 0.22) {
+      upper = [];
+      lower = [];
+      return;
+    }
     ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + Math.sin(tilt) * length * 0.45, y + outward * length);
-    ctx.stroke();
-  }
-}
-
-function drawLayer(
-  ctx: CanvasRenderingContext2D,
-  width: number,
-  height: number,
-  edge: [number, number][],
-  side: "top" | "bottom",
-  unit: number,
-  seed: number,
-) {
-  const shift = side === "top" ? 14 * unit : -14 * unit;
-  const under = edge.map(([x, y]) => [x - 8 * unit, y + shift] as [number, number]);
-  fillPiece(ctx, width, height, under, side, PAPER_DEEP);
-  drawFiberBorder(ctx, under, side, seed + 20, unit);
-  fillPiece(ctx, width, height, edge, side, PAPER);
-  drawFiberBorder(ctx, edge, side, seed, unit);
-}
-
-function shifted(tear: [number, number][], topShift: number, bottomShift: number) {
-  return {
-    top: tear.map(([x, y]) => [x, y - topShift] as [number, number]),
-    bottom: tear.map(([x, y]) => [x, y + bottomShift] as [number, number]),
+    ctx.moveTo(upper[0][0], upper[0][1]);
+    for (const [x, y] of upper) ctx.lineTo(x, y);
+    for (let index = lower.length - 1; index >= 0; index -= 1) ctx.lineTo(lower[index][0], lower[index][1]);
+    ctx.closePath();
+    ctx.fill();
+    upper = [];
+    lower = [];
   };
+
+  for (let index = 0; index <= samples; index += 1) {
+    const x = (index / samples) * width;
+    const topY = edgeY(top.edge, x);
+    const bottomY = edgeY(bottom.edge, x);
+    if (topY == null || bottomY == null || bottomY - topY > limit) {
+      flush();
+      continue;
+    }
+    upper.push([x, Math.min(topY, bottomY) - 3]);
+    lower.push([x, Math.max(topY, bottomY) + 3]);
+  }
+  flush();
 }
 
 function drawCover(
@@ -143,14 +211,31 @@ function drawCover(
   width: number,
   height: number,
   progress: number,
-  tear: [number, number][],
-  unit: number,
+  narrow: boolean,
 ) {
-  const closed = ease(progress);
-  const travel = height * 0.58;
-  const edges = shifted(tear, travel * (1 - closed), travel * (1 - closed));
-  drawLayer(ctx, width, height, edges.bottom, "bottom", unit, 31);
-  drawLayer(ctx, width, height, edges.top, "top", unit, 19);
+  ctx.fillStyle = PURPLE;
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = PINK;
+  const bottom = bottomShape(width, height, progress, narrow);
+  const top = topShape(width, height, progress, narrow);
+  fillBottom(ctx, height, bottom);
+  fillTop(ctx, top);
+  if (progress > 0.52) sealMeeting(ctx, width, height, top, bottom);
+  if (progress >= 0.66) {
+    ctx.fillStyle = PINK;
+    ctx.fillRect(0, 0, width, height);
+  }
+}
+
+function revealEdge(width: number, height: number, seed: number, narrow: boolean, base: number) {
+  const steps = narrow ? 88 : 140;
+  const edge: [number, number][] = [];
+  for (let index = 0; index <= steps; index += 1) {
+    const t = index / steps;
+    const y = height * base + torn(seed, t, height * (narrow ? 0.1 : 0.12));
+    edge.push([t * width, y]);
+  }
+  return edge;
 }
 
 function drawUncover(
@@ -158,41 +243,33 @@ function drawUncover(
   width: number,
   height: number,
   progress: number,
-  tear: [number, number][],
-  unit: number,
   narrow: boolean,
 ) {
-  const travel = Math.min(1, progress / 0.42);
-  const tip = ease(travel) * width;
-  const openSpan = height * (narrow ? 0.16 : 0.12);
-  const open = progress < 0.42 ? ease(progress / 0.42) * openSpan : openSpan;
-  const pull = progress < 0.5 ? 0 : ease((progress - 0.5) / 0.5) * height * 0.64;
-  const top: [number, number][] = [];
-  const bottom: [number, number][] = [];
-  const finished = tip >= width - 1;
-
-  for (const [x, y] of tear) {
-    const behind = x <= tip ? 1 : 0;
-    const lip = x <= tip ? Math.min(1, (tip - x) / Math.max(width * 0.12, 1)) : 0;
-    const gap = finished ? open + pull : behind * (open * (0.25 + 0.75 * lip) + pull);
-    top.push([x, y - gap]);
-    bottom.push([x, y + gap]);
+  if (progress <= 0.015) {
+    ctx.fillStyle = PINK;
+    ctx.fillRect(0, 0, width, height);
+    return;
   }
 
-  drawLayer(ctx, width, height, bottom, "bottom", unit, 31);
-  drawLayer(ctx, width, height, top, "top", unit, 19);
+  const pull = ease((progress - 0.015) / 0.985);
+  const seam = revealEdge(width, height, 21, narrow, 0.5);
+  const overlap = height * 0.045;
+  const topEdge = seam.map(([x, y]) => [x, y + overlap - pull * height * 0.78] as [number, number]);
+  const bottomEdge = seam.map(([x, y]) => [x, y - overlap + pull * height * 0.78] as [number, number]);
 
-  if (!finished) {
-    const y = tear[Math.min(tear.length - 1, Math.round((tip / width) * (tear.length - 1)))]?.[1] ?? height * 0.5;
-    ctx.strokeStyle = FIBER;
-    ctx.lineWidth = Math.max(2, 2.6 * unit);
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(tip - 8 * unit, y - 10 * unit);
-    ctx.lineTo(tip + 12 * unit, y);
-    ctx.lineTo(tip - 6 * unit, y + 11 * unit);
-    ctx.stroke();
-  }
+  ctx.fillStyle = PINK;
+  ctx.beginPath();
+  ctx.moveTo(-8, height + 8);
+  ctx.lineTo(width + 8, height + 8);
+  for (let index = bottomEdge.length - 1; index >= 0; index -= 1) ctx.lineTo(bottomEdge[index][0], bottomEdge[index][1]);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(-8, -8);
+  ctx.lineTo(width + 8, -8);
+  for (let index = topEdge.length - 1; index >= 0; index -= 1) ctx.lineTo(topEdge[index][0], topEdge[index][1]);
+  ctx.closePath();
+  ctx.fill();
 }
 
 function drawFrame(canvas: HTMLCanvasElement, frame: number, phase: "cover" | "uncover") {
@@ -200,18 +277,16 @@ function drawFrame(canvas: HTMLCanvasElement, frame: number, phase: "cover" | "u
   if (!ctx) return;
   const width = canvas.width;
   const height = canvas.height;
-  const unit = width / Math.max(window.innerWidth, 1);
   const narrow = window.innerWidth < 700;
   const progress = frame / (FRAMES - 1);
-  const tear = tearPoints(width, height, 17, narrow);
   ctx.clearRect(0, 0, width, height);
   if (phase === "cover") {
     if (frame <= 0) return;
-    drawCover(ctx, width, height, Math.min(1, progress), tear, unit);
+    drawCover(ctx, width, height, Math.min(1, progress), narrow);
     return;
   }
   if (progress >= 0.99) return;
-  drawUncover(ctx, width, height, progress, tear, unit, narrow);
+  drawUncover(ctx, width, height, progress, narrow);
 }
 
 function resize(canvas: HTMLCanvasElement) {
@@ -263,7 +338,7 @@ const TabWipe = forwardRef<TabWipeHandle>(function TabWipe(_, ref) {
         .then(() => {
           drawFrame(canvas, FRAMES - 1, "cover");
           onCovered();
-          return new Promise((resolve) => window.setTimeout(resolve, 80));
+          return new Promise((resolve) => window.setTimeout(resolve, 60));
         })
         .then(() => waitFrames(canvas, "uncover", 0, FRAMES - 1, UNCOVER_MS))
         .finally(() => {
