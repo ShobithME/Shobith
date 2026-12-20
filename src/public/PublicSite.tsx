@@ -56,11 +56,15 @@ export default function PublicSite() {
       return;
     }
     switching.current = true;
-    void wipeRef.current
-      .play(() => landOn(id, true))
-      .finally(() => {
-        switching.current = false;
-      });
+    const done = () => {
+      switching.current = false;
+    };
+    if (typeof document.startViewTransition === "function") {
+      document.startViewTransition(() => landOn(id, false)).finished.finally(done);
+      return;
+    }
+    landOn(id, false);
+    done();
   }
 
   function sectionClass(base: string, id: string) {

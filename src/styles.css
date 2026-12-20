@@ -679,3 +679,148 @@ input, textarea {
   .quote-rotator { transition: none; opacity: 1; transform: none; }
   .section.is-rising > * { opacity: 1; transform: none; }
 }
+
+/* Smooth fade and lift tab transition (1.3s) */
+::view-transition-group(root) { animation-duration: 1.3s; }
+::view-transition-old(root) {
+  animation: sfl-out 1.3s linear both;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: sfl-in 1.3s linear both;
+  mix-blend-mode: normal;
+}
+::view-transition-image-pair(root) { isolation: isolate; }
+@keyframes sfl-out {
+  0.00% { opacity: 1.0000; }
+  3.85% { opacity: 0.9991; }
+  7.69% { opacity: 0.9936; }
+  11.54% { opacity: 0.9798; }
+  15.38% { opacity: 0.9556; }
+  19.23% { opacity: 0.9199; }
+  23.08% { opacity: 0.8725; }
+  26.92% { opacity: 0.8141; }
+  30.77% { opacity: 0.7459; }
+  34.62% { opacity: 0.6700; }
+  38.46% { opacity: 0.5885; }
+  42.31% { opacity: 0.5042; }
+  46.15% { opacity: 0.4198; }
+  50.00% { opacity: 0.3380; }
+  53.85% { opacity: 0.2614; }
+  57.69% { opacity: 0.1923; }
+  61.54% { opacity: 0.1328; }
+  65.38% { opacity: 0.0843; }
+  69.23% { opacity: 0.0474; }
+  73.08% { opacity: 0.0221; }
+  76.92% { opacity: 0.0074; }
+  80.77% { opacity: 0.0011; }
+  84.62% { opacity: 0.0000; }
+  88.46% { opacity: 0.0000; }
+  92.31% { opacity: 0.0000; }
+  96.15% { opacity: 0.0000; }
+  100.00% { opacity: 0.0000; }
+}
+@keyframes sfl-in {
+  0.00% { opacity: 0.0000; transform: translateY(16.00px); }
+  3.85% { opacity: 0.0000; transform: translateY(16.00px); }
+  7.69% { opacity: 0.0000; transform: translateY(16.00px); }
+  11.54% { opacity: 0.0000; transform: translateY(16.00px); }
+  15.38% { opacity: 0.0000; transform: translateY(16.00px); }
+  19.23% { opacity: 0.0011; transform: translateY(15.98px); }
+  23.08% { opacity: 0.0074; transform: translateY(15.88px); }
+  26.92% { opacity: 0.0221; transform: translateY(15.65px); }
+  30.77% { opacity: 0.0474; transform: translateY(15.24px); }
+  34.62% { opacity: 0.0843; transform: translateY(14.65px); }
+  38.46% { opacity: 0.1328; transform: translateY(13.87px); }
+  42.31% { opacity: 0.1923; transform: translateY(12.92px); }
+  46.15% { opacity: 0.2614; transform: translateY(11.82px); }
+  50.00% { opacity: 0.3380; transform: translateY(10.59px); }
+  53.85% { opacity: 0.4198; transform: translateY(9.28px); }
+  57.69% { opacity: 0.5042; transform: translateY(7.93px); }
+  61.54% { opacity: 0.5885; transform: translateY(6.58px); }
+  65.38% { opacity: 0.6700; transform: translateY(5.28px); }
+  69.23% { opacity: 0.7459; transform: translateY(4.07px); }
+  73.08% { opacity: 0.8141; transform: translateY(2.97px); }
+  76.92% { opacity: 0.8725; transform: translateY(2.04px); }
+  80.77% { opacity: 0.9199; transform: translateY(1.28px); }
+  84.62% { opacity: 0.9556; transform: translateY(0.71px); }
+  88.46% { opacity: 0.9798; transform: translateY(0.32px); }
+  92.31% { opacity: 0.9936; transform: translateY(0.10px); }
+  96.15% { opacity: 0.9991; transform: translateY(0.01px); }
+  100.00% { opacity: 1.0000; transform: translateY(0.00px); }
+}
+
+/* Header and grain are captured separately so they never slide with the lift */
+.nav { view-transition-name: site-nav; }
+.grain { view-transition-name: site-grain; }
+::view-transition-group(site-nav),
+::view-transition-group(site-grain) { animation-duration: 1.3s; animation-timing-function: linear; }
+::view-transition-old(site-nav) {
+  animation: sfl-nav-out 1.3s linear both;
+  mix-blend-mode: normal;
+}
+::view-transition-new(site-nav) {
+  animation: sfl-nav-in 1.3s linear both;
+  mix-blend-mode: normal;
+}
+::view-transition-image-pair(site-nav) { isolation: isolate; }
+@keyframes sfl-nav-out {
+  0.00% { opacity: 1.0000; }
+  3.85% { opacity: 1.0000; }
+  7.69% { opacity: 1.0000; }
+  11.54% { opacity: 1.0000; }
+  15.38% { opacity: 1.0000; }
+  19.23% { opacity: 1.0000; }
+  23.08% { opacity: 1.0000; }
+  26.92% { opacity: 1.0000; }
+  30.77% { opacity: 0.9999; }
+  34.62% { opacity: 0.9872; }
+  38.46% { opacity: 0.9328; }
+  42.31% { opacity: 0.8266; }
+  46.15% { opacity: 0.6759; }
+  50.00% { opacity: 0.5000; }
+  53.85% { opacity: 0.3241; }
+  57.69% { opacity: 0.1734; }
+  61.54% { opacity: 0.0672; }
+  65.38% { opacity: 0.0128; }
+  69.23% { opacity: 0.0001; }
+  73.08% { opacity: 0.0000; }
+  76.92% { opacity: 0.0000; }
+  80.77% { opacity: 0.0000; }
+  84.62% { opacity: 0.0000; }
+  88.46% { opacity: 0.0000; }
+  92.31% { opacity: 0.0000; }
+  96.15% { opacity: 0.0000; }
+  100.00% { opacity: 0.0000; }
+}
+@keyframes sfl-nav-in {
+  0.00% { opacity: 0.0000; }
+  3.85% { opacity: 0.0000; }
+  7.69% { opacity: 0.0000; }
+  11.54% { opacity: 0.0000; }
+  15.38% { opacity: 0.0000; }
+  19.23% { opacity: 0.0000; }
+  23.08% { opacity: 0.0000; }
+  26.92% { opacity: 0.0000; }
+  30.77% { opacity: 0.0001; }
+  34.62% { opacity: 0.0128; }
+  38.46% { opacity: 0.0672; }
+  42.31% { opacity: 0.1734; }
+  46.15% { opacity: 0.3241; }
+  50.00% { opacity: 0.5000; }
+  53.85% { opacity: 0.6759; }
+  57.69% { opacity: 0.8266; }
+  61.54% { opacity: 0.9328; }
+  65.38% { opacity: 0.9872; }
+  69.23% { opacity: 0.9999; }
+  73.08% { opacity: 1.0000; }
+  76.92% { opacity: 1.0000; }
+  80.77% { opacity: 1.0000; }
+  84.62% { opacity: 1.0000; }
+  88.46% { opacity: 1.0000; }
+  92.31% { opacity: 1.0000; }
+  96.15% { opacity: 1.0000; }
+  100.00% { opacity: 1.0000; }
+}
+::view-transition-old(site-grain) { animation: none; opacity: 0; mix-blend-mode: normal; }
+::view-transition-new(site-grain) { animation: none; opacity: 1; mix-blend-mode: normal; }
