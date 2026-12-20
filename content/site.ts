@@ -5,9 +5,9 @@ export const settings: SiteSettings = {
   displayName: "SHOBITH",
   heroKicker: "Personal portfolio",
   aboutBio:
-    "I am Shobith. This site is my portfolio — the work I put out, the repos behind it, and the places to find me.",
+    "I am Shobith. This site is my portfolio — the work I put out, and the places to find me.",
   aboutConnection:
-    "Two public projects sit at the centre of the work: Subsight and aura-inspector. Both live on GitHub, and aura-inspector is also live on the web.",
+    "Two public projects sit at the centre of the work: Subsight and aura-inspector. Both are live on the web.",
   roleTitle: "Senior Quality Control Engineer",
   roleCompany: "Deluxe Entertainment",
   roleOverview:

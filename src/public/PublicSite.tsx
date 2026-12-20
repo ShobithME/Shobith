@@ -78,7 +78,7 @@ export default function PublicSite() {
         <div className="section-head">
           <p className="kicker">01 / Work</p>
           <LegoText as="h2" text="The portfolio" />
-          <p>Two public projects, one GitHub home. Open a repo, or jump to the live build.</p>
+          <p>Two public projects. Open the live sites.</p>
         </div>
         <a className="profile-banner" href={settings.githubUrl} target="_blank" rel="noreferrer">
           <img src="/media/github-avatar.png" alt="" />
