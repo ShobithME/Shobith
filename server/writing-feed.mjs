@@ -55,20 +55,21 @@ function publishedTime(value) {
 export function parseFeed(xml) {
   const channel = xml.match(/<channel>([\s\S]*?)<\/channel>/i)?.[1] ?? xml;
   const items = [...channel.matchAll(/<item>([\s\S]*?)<\/item>/gi)].map((match) => match[1]);
+  const posts = items
+    .map((item) => ({
+      title: tag(item, "title"),
+      url: tag(item, "link"),
+      publishedAt: tag(item, "pubDate"),
+      subtitle: tag(item, "description"),
+      excerpt: excerptFrom(item),
+    }))
+    .filter((post) => post.title && post.url)
+    .sort((a, b) => publishedTime(b.publishedAt) - publishedTime(a.publishedAt));
   return {
     title: tag(channel, "title"),
     description: tag(channel, "description"),
-    posts: items
-      .map((item) => ({
-        title: tag(item, "title"),
-        url: tag(item, "link"),
-        publishedAt: tag(item, "pubDate"),
-        subtitle: tag(item, "description"),
-        excerpt: excerptFrom(item),
-      }))
-      .filter((post) => post.title && post.url)
-      .sort((a, b) => publishedTime(b.publishedAt) - publishedTime(a.publishedAt))
-      .slice(0, MAX_POSTS),
+    postCount: posts.length,
+    posts: posts.slice(0, MAX_POSTS),
   };
 }
 
@@ -101,6 +102,7 @@ export async function getWritingFeed() {
           "A quiet corner of the internet where two hearts document the days they'll one day miss. One memory at a time.",
         url: PUBLICATION_URL,
       },
+      postCount: parsed.postCount,
       posts: parsed.posts,
     };
     cache = { fetchedAt: now, payload };
@@ -119,6 +121,7 @@ export async function getWritingFeed() {
           "A quiet corner of the internet where two hearts document the days they'll one day miss. One memory at a time.",
         url: PUBLICATION_URL,
       },
+      postCount: 0,
       posts: [],
       error: error instanceof Error ? error.message : "Feed unavailable",
     };

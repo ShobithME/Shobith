@@ -15,6 +15,7 @@ type WritingResponse = {
     description: string;
     url: string;
   };
+  postCount: number;
   posts: WritingPost[];
 };
 
@@ -72,6 +73,9 @@ export default function WritingFeed() {
         <a className="ghost-btn" href={publicationUrl} target="_blank" rel="noreferrer">
           Read {publicationTitle} on Substack
         </a>
+        {typeof data?.postCount === "number" && (
+          <p className="writing-count">total posts {data.postCount}</p>
+        )}
       </div>
 
       {!data && !failed && <p className="writing-status">Loading the latest posts…</p>}

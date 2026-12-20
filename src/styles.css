@@ -620,6 +620,10 @@ input, textarea {
   justify-self: start;
   width: fit-content;
 }
+.writing-count {
+  margin: 0;
+  font-weight: 700;
+}
 .writing-intro p,
 .writing-status,
 .writing-card p { color: var(--muted); }
