@@ -1,10 +1,11 @@
 import { quotes } from "./quotes";
-import { repos, settings } from "./site";
+import { projects, repos, settings } from "./site";
 import type { SiteContent } from "./types";
 
 export const siteContent: SiteContent = {
   settings,
   repos,
+  projects,
   quotes,
 };
 

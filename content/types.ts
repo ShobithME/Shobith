@@ -29,5 +29,6 @@ export type SiteSettings = {
 export type SiteContent = {
   settings: SiteSettings;
   repos: GithubRepo[];
+  projects: GithubRepo[];
   quotes: PhilosophicalQuote[];
 };

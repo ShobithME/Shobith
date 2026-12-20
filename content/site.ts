@@ -41,3 +41,22 @@ export const repos: GithubRepo[] = [
     liveUrl: "https://aura-inspector.vercel.app",
   },
 ];
+
+export const projects: GithubRepo[] = [
+  {
+    id: "project-subsight",
+    name: "Subsight",
+    description: "Subtitle automation QC SYSTEM",
+    language: "TypeScript",
+    repoUrl: "https://github.com/ShobithME/Subsight",
+    liveUrl: "",
+  },
+  {
+    id: "project-aura-inspector",
+    name: "aura-inspector",
+    description: "",
+    language: "TypeScript",
+    repoUrl: "https://github.com/ShobithME/aura-inspector",
+    liveUrl: "https://aura-inspector.vercel.app",
+  },
+];

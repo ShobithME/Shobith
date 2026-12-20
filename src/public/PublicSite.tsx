@@ -7,13 +7,14 @@ import { useTheme } from "../hooks/useTheme";
 
 const NAV = [
   ["Work", "work"],
+  ["Projects", "projects"],
   ["About", "about"],
 ] as const;
 
 export default function PublicSite() {
   const { theme, toggle } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
-  const { settings, repos, quotes } = siteContent;
+  const { settings, repos, projects, quotes } = siteContent;
 
   return (
     <div className="site">
@@ -112,10 +113,49 @@ export default function PublicSite() {
         </div>
       </section>
 
+      <section className="section projects" id="projects">
+        <div className="section-head">
+          <p className="kicker">02 / Projects</p>
+          <LegoText as="h2" text="Projects" />
+        </div>
+        <div className="project-stack">
+          {projects.map((project, index) => (
+            <article key={project.id} className={index % 2 === 1 ? "project-card tilt-right" : "project-card tilt-left"}>
+              <div className="project-index">0{index + 1}</div>
+              <div>
+                <p className="kicker">{project.language}</p>
+                <LegoText as="h3" text={project.name} />
+                {project.description && <p>{project.description}</p>}
+                <p className="project-links">
+                  <a href={project.repoUrl} target="_blank" rel="noreferrer">
+                    {project.repoUrl}
+                  </a>
+                  {project.liveUrl && (
+                    <a href={project.liveUrl} target="_blank" rel="noreferrer">
+                      {project.liveUrl}
+                    </a>
+                  )}
+                </p>
+                <div className="card-actions">
+                  <a className="solid-btn" href={project.repoUrl} target="_blank" rel="noreferrer">
+                    View repository
+                  </a>
+                  {project.liveUrl && (
+                    <a className="ghost-btn" href={project.liveUrl} target="_blank" rel="noreferrer">
+                      Live site
+                    </a>
+                  )}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
       <section className="section about" id="about">
         <div className="about-grid">
           <div>
-            <p className="kicker">02 / About</p>
+            <p className="kicker">03 / About</p>
             <LegoText as="h2" text="One portfolio, one name." />
             <p className="about-bio">{settings.aboutBio}</p>
             <p className="about-connection">{settings.aboutConnection}</p>
