@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { siteContent } from "../../content";
 import LegoText from "../components/LegoText";
+import QuoteRotator from "../components/QuoteRotator";
 import { useTheme } from "../hooks/useTheme";
 
 const NAV = [
@@ -11,7 +12,7 @@ const NAV = [
 export default function PublicSite() {
   const { theme, toggle } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
-  const { settings, repos } = siteContent;
+  const { settings, repos, quotes } = siteContent;
 
   return (
     <div className="site">
@@ -43,10 +44,7 @@ export default function PublicSite() {
         <div className="hero-orb hero-orb-b" />
         <p className="kicker">{settings.heroKicker}</p>
         <LegoText as="h1" text={settings.displayName} trigger="load" />
-        <div className="hero-row">
-          <p className="hero-tagline">{settings.heroTagline}</p>
-          <p className="hero-intro">{settings.heroIntro}</p>
-        </div>
+        <QuoteRotator quotes={quotes} />
         <a className="role-card" href={settings.linkedinUrl} target="_blank" rel="noreferrer">
           <p className="kicker">Now</p>
           <h2>{settings.roleTitle}</h2>

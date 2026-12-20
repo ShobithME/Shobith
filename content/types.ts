@@ -1,3 +1,5 @@
+import type { PhilosophicalQuote } from "./quotes";
+
 export type GithubRepo = {
   id: string;
   name: string;
@@ -11,8 +13,6 @@ export type SiteSettings = {
   name: string;
   displayName: string;
   heroKicker: string;
-  heroTagline: string;
-  heroIntro: string;
   aboutBio: string;
   aboutConnection: string;
   roleTitle: string;
@@ -28,4 +28,5 @@ export type SiteSettings = {
 export type SiteContent = {
   settings: SiteSettings;
   repos: GithubRepo[];
+  quotes: PhilosophicalQuote[];
 };

@@ -4,9 +4,6 @@ export const settings: SiteSettings = {
   name: "Shobith",
   displayName: "SHOBITH",
   heroKicker: "Personal portfolio",
-  heroTagline: "Selected work, shipped in public.",
-  heroIntro:
-    "This is Shobith’s portfolio: a tight set of projects and the GitHub trail behind them.",
   aboutBio:
     "I am Shobith. This site is my portfolio — the work I put out, the repos behind it, and the places to find me.",
   aboutConnection:
