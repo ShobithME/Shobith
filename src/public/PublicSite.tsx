@@ -98,9 +98,6 @@ export default function PublicSite() {
                 <LegoText as="h3" text={repo.name} />
                 <p>{repo.description}</p>
                 <div className="card-actions">
-                  <a className="solid-btn" href={repo.repoUrl} target="_blank" rel="noreferrer">
-                    View repository
-                  </a>
                   {repo.liveUrl && (
                     <a className="ghost-btn" href={repo.liveUrl} target="_blank" rel="noreferrer">
                       Live site
@@ -126,20 +123,14 @@ export default function PublicSite() {
                 <p className="kicker">{project.language}</p>
                 <LegoText as="h3" text={project.name} />
                 {project.description && <p>{project.description}</p>}
-                <p className="project-links">
-                  <a href={project.repoUrl} target="_blank" rel="noreferrer">
-                    {project.repoUrl}
-                  </a>
-                  {project.liveUrl && (
+                {project.liveUrl && (
+                  <p className="project-links">
                     <a href={project.liveUrl} target="_blank" rel="noreferrer">
                       {project.liveUrl}
                     </a>
-                  )}
-                </p>
+                  </p>
+                )}
                 <div className="card-actions">
-                  <a className="solid-btn" href={project.repoUrl} target="_blank" rel="noreferrer">
-                    View repository
-                  </a>
                   {project.liveUrl && (
                     <a className="ghost-btn" href={project.liveUrl} target="_blank" rel="noreferrer">
                       Live site

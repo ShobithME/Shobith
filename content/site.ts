@@ -28,8 +28,8 @@ export const repos: GithubRepo[] = [
     description:
       "A TypeScript subtitle and caption quality-control platform. Upload a timed-text file, run the QC suite, and review the result in one place.",
     language: "TypeScript",
-    repoUrl: "https://github.com/ShobithME/Subsight",
-    liveUrl: "",
+    repoUrl: "",
+    liveUrl: "https://subsight-qc.vercel.app",
   },
   {
     id: "repo-aura-inspector",
@@ -37,7 +37,7 @@ export const repos: GithubRepo[] = [
     description:
       "A TypeScript web experience that runs entirely in the browser, with a live deployment on Vercel.",
     language: "TypeScript",
-    repoUrl: "https://github.com/ShobithME/aura-inspector",
+    repoUrl: "",
     liveUrl: "https://aura-inspector.vercel.app",
   },
 ];
@@ -48,15 +48,15 @@ export const projects: GithubRepo[] = [
     name: "Subsight",
     description: "Subtitle automation QC SYSTEM",
     language: "TypeScript",
-    repoUrl: "https://github.com/ShobithME/Subsight",
-    liveUrl: "",
+    repoUrl: "",
+    liveUrl: "https://subsight-qc.vercel.app",
   },
   {
     id: "project-aura-inspector",
     name: "aura-inspector",
     description: "",
     language: "TypeScript",
-    repoUrl: "https://github.com/ShobithME/aura-inspector",
+    repoUrl: "",
     liveUrl: "https://aura-inspector.vercel.app",
   },
 ];
