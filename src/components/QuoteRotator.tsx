@@ -8,8 +8,17 @@ type QuoteRotatorProps = {
   quotes: PhilosophicalQuote[];
 };
 
+function randomIndex(length: number, exclude?: number) {
+  if (length <= 1) return 0;
+  if (exclude === undefined || exclude < 0 || exclude >= length) {
+    return Math.floor(Math.random() * length);
+  }
+  const offset = 1 + Math.floor(Math.random() * (length - 1));
+  return (exclude + offset) % length;
+}
+
 export default function QuoteRotator({ quotes }: QuoteRotatorProps) {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() => randomIndex(quotes.length));
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
@@ -20,13 +29,13 @@ export default function QuoteRotator({ quotes }: QuoteRotatorProps) {
 
     const interval = window.setInterval(() => {
       if (reduceMotion) {
-        setIndex((current) => (current + 1) % quotes.length);
+        setIndex((current) => randomIndex(quotes.length, current));
         return;
       }
 
       setVisible(false);
       fadeTimer = window.setTimeout(() => {
-        setIndex((current) => (current + 1) % quotes.length);
+        setIndex((current) => randomIndex(quotes.length, current));
         setVisible(true);
       }, FADE_MS);
     }, INTERVAL_MS);
