@@ -52,6 +52,7 @@ export default function PublicSite() {
           <p className="role-company">{settings.roleCompany} · LinkedIn</p>
           <p className="role-overview">{settings.roleOverview}</p>
         </a>
+        <SamuraiDuel />
         <div className="hero-actions">
           <a className="solid-btn" href="#work">
             See the work
@@ -60,7 +61,6 @@ export default function PublicSite() {
             @{settings.githubUsername}
           </a>
         </div>
-        <SamuraiDuel />
         <div className="sticker sticker-a">PORTFOLIO</div>
         <div className="sticker sticker-b">@{settings.instagramHandle}</div>
       </section>

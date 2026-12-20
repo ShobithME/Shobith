@@ -208,11 +208,11 @@ h3 { font-size: clamp(1.35rem, 3vw, 2rem); }
 .samurai-duel {
   position: absolute;
   z-index: 1;
-  right: 5vw;
-  top: 45%;
-  width: min(24vw, 260px);
+  right: 4.5vw;
+  top: 43%;
+  width: min(26vw, 280px);
   pointer-events: none;
-  opacity: 0.88;
+  opacity: 0.94;
 }
 .samurai-duel svg {
   display: block;
@@ -221,75 +221,117 @@ h3 { font-size: clamp(1.35rem, 3vw, 2rem); }
   overflow: visible;
 }
 .samurai-shadow { fill: color-mix(in srgb, var(--purple) 35%, transparent); }
-.samurai-leg,
-.samurai-robe,
-.samurai-sleeve,
-.samurai-head,
-.samurai-helm,
-.samurai-knot {
+.samurai-sandal,
+.samurai-greave,
+.samurai-hakama,
+.samurai-thigh,
+.samurai-cuirass,
+.samurai-sode,
+.samurai-kote,
+.samurai-kabuto,
+.samurai-shikoro {
   fill: var(--purple);
   stroke: none;
 }
-.samurai-robe-alt,
-.samurai-sleeve-alt,
-.samurai-head-alt,
-.samurai-helm-alt,
-.samurai-knot-alt,
-.samurai-right .samurai-leg { fill: var(--pink); }
-.samurai-sash,
-.samurai-brim {
+.samurai-plate { fill: color-mix(in srgb, var(--purple) 72%, white); }
+.samurai-face { fill: color-mix(in srgb, var(--purple) 55%, white); }
+.samurai-mask { fill: color-mix(in srgb, var(--purple-deep) 80%, black); }
+.is-alt.samurai-sandal,
+.is-alt.samurai-greave,
+.is-alt.samurai-hakama,
+.is-alt.samurai-thigh,
+.is-alt.samurai-cuirass,
+.is-alt.samurai-sode,
+.is-alt.samurai-kote,
+.is-alt.samurai-kabuto,
+.is-alt.samurai-shikoro { fill: var(--pink); }
+.is-alt.samurai-plate { fill: color-mix(in srgb, var(--pink) 72%, white); }
+.is-alt.samurai-face { fill: color-mix(in srgb, var(--pink) 55%, white); }
+.is-alt.samurai-mask { fill: color-mix(in srgb, var(--pink) 45%, #3b0764); }
+.samurai-scabbard {
   fill: none;
-  stroke: var(--lime);
-  stroke-width: 3;
+  stroke: var(--purple-deep);
+  stroke-width: 3.4;
   stroke-linecap: round;
 }
-.samurai-blade {
+.is-alt.samurai-scabbard { stroke: color-mix(in srgb, var(--pink) 55%, #3b0764); }
+.samurai-lace,
+.samurai-sash,
+.samurai-cord,
+.samurai-crest,
+.samurai-eye {
+  fill: none;
+  stroke: var(--lime);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.samurai-sash { stroke-width: 3; }
+.samurai-crest { fill: var(--lime); stroke: none; }
+.katana-blade,
+.katana-edge {
   fill: none;
   stroke: var(--text);
-  stroke-width: 2.4;
+  stroke-width: 2.6;
   stroke-linecap: round;
 }
-.samurai-hilt {
+.katana-edge {
+  stroke: color-mix(in srgb, var(--text) 55%, var(--cyan));
+  stroke-width: 1.1;
+}
+.katana-guard { fill: var(--lime); }
+.katana-handle {
+  fill: none;
+  stroke: var(--purple-deep);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+.samurai-right .katana-handle { stroke: color-mix(in srgb, var(--pink) 40%, #3b0764); }
+.katana-wrap {
   fill: none;
   stroke: var(--lime);
-  stroke-width: 3.2;
+  stroke-width: 1.1;
   stroke-linecap: round;
 }
-.samurai-left {
+.katana-pommel { fill: var(--lime); }
+.duelist-left,
+.duelist-right {
   transform-box: fill-box;
-  transform-origin: 70% 100%;
-  animation: duel-left 6s ease-in-out infinite;
+  transform-origin: center bottom;
 }
-.samurai-right {
-  transform-box: fill-box;
-  transform-origin: 30% 100%;
-  animation: duel-right 6s ease-in-out infinite;
-}
-.samurai-arm-left {
-  transform-box: fill-box;
-  transform-origin: 0% 20%;
-  animation: duel-arm-left 6s ease-in-out infinite;
-}
+.duelist-left { animation: duel-step-left 4.8s ease-in-out infinite; }
+.duelist-right { animation: duel-step-right 4.8s ease-in-out infinite; }
+.samurai-arm-left,
 .samurai-arm-right {
   transform-box: fill-box;
-  transform-origin: 100% 20%;
-  animation: duel-arm-right 6s ease-in-out infinite;
+  transform-origin: 12% 78%;
 }
-@keyframes duel-left {
+.samurai-arm-left { animation: duel-swing-left 4.8s ease-in-out infinite; }
+.samurai-arm-right { animation: duel-swing-right 4.8s ease-in-out infinite; }
+@keyframes duel-step-left {
   0%, 100% { transform: translateX(0); }
-  50% { transform: translateX(8px); }
+  28% { transform: translateX(12px); }
+  52% { transform: translateX(16px); }
+  76% { transform: translateX(8px); }
 }
-@keyframes duel-right {
+@keyframes duel-step-right {
   0%, 100% { transform: translateX(0); }
-  50% { transform: translateX(-8px); }
+  28% { transform: translateX(-12px); }
+  52% { transform: translateX(-16px); }
+  76% { transform: translateX(-8px); }
 }
-@keyframes duel-arm-left {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(10deg); }
+@keyframes duel-swing-left {
+  0%, 100% { transform: rotate(-18deg); }
+  28% { transform: rotate(-8deg); }
+  46% { transform: rotate(16deg); }
+  58% { transform: rotate(28deg); }
+  76% { transform: rotate(6deg); }
 }
-@keyframes duel-arm-right {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(-10deg); }
+@keyframes duel-swing-right {
+  0%, 100% { transform: rotate(18deg); }
+  28% { transform: rotate(8deg); }
+  46% { transform: rotate(-16deg); }
+  58% { transform: rotate(-28deg); }
+  76% { transform: rotate(-6deg); }
 }
 
 .sticker {
@@ -503,11 +545,19 @@ input, textarea {
     right: -18%;
     top: 46%;
   }
-  .samurai-duel { display: none; }
+  .samurai-duel {
+    position: relative;
+    right: auto;
+    top: auto;
+    width: min(68vw, 210px);
+    margin: 0.15rem auto 0.95rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track, .hero-orb, .sticker, .lego-text.is-in .lego-letter, .samurai-left, .samurai-right, .samurai-arm-left, .samurai-arm-right { animation: none; }
+  .marquee-track, .hero-orb, .sticker, .lego-text.is-in .lego-letter, .duelist-left, .duelist-right, .samurai-arm-left, .samurai-arm-right { animation: none; }
+  .samurai-arm-left { transform: rotate(-8deg); }
+  .samurai-arm-right { transform: rotate(8deg); }
   .lego-letter { opacity: 1; transform: none; }
   .quote-rotator { transition: none; opacity: 1; transform: none; }
 }
