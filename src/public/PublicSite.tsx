@@ -41,7 +41,7 @@ export default function PublicSite() {
   function landOn(id: string, rise: boolean) {
     const target = document.getElementById(id);
     if (!target) return;
-    target.scrollIntoView({ behavior: "auto", block: "start" });
+    target.scrollIntoView({ behavior: "instant", block: "start" });
     window.history.replaceState(null, "", `#${id}`);
     if (rise) setRising(id);
   }

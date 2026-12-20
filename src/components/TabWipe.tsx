@@ -4,120 +4,214 @@ export type TabWipeHandle = {
   play: (onCovered: () => void) => Promise<void>;
 };
 
-const FRAMES = 30;
-const COVER_MS = 780;
-const UNCOVER_MS = 680;
-const COVER = "#2e1065";
+const FRAMES = 34;
+const COVER_MS = 720;
+const UNCOVER_MS = 980;
+const PAPER = "#8b5cf6";
+const PAPER_DEEP = "#5b21b6";
+const FIBER = "#f3ead7";
 
-type Edge = "left" | "right" | "top" | "bottom";
-
-const SHEETS: { edge: Edge; color: string; delay: number; seed: number; reach: number }[] = [
-  { edge: "left", color: "#6d28d9", delay: 0, seed: 11, reach: 1.08 },
-  { edge: "right", color: "#5b21b6", delay: 0.03, seed: 23, reach: 1.05 },
-  { edge: "top", color: "#7c3aed", delay: 0.02, seed: 37, reach: 1.02 },
-  { edge: "bottom", color: "#4c1d95", delay: 0.05, seed: 41, reach: 1.06 },
-  { edge: "left", color: "#ff4fd8", delay: 0.1, seed: 53, reach: 0.46 },
-  { edge: "right", color: "#d6ff4b", delay: 0.12, seed: 67, reach: 0.4 },
-  { edge: "top", color: "#8b5cf6", delay: 0.08, seed: 71, reach: 0.52 },
-  { edge: "bottom", color: "#ff4fd8", delay: 0.14, seed: 83, reach: 0.38 },
-];
-
-function noise(seed: number, index: number) {
+function hash(seed: number, index: number) {
   const value = Math.sin(seed * 12.9898 + index * 78.233) * 43758.5453;
   return value - Math.floor(value);
 }
 
-function smoothNoise(seed: number, t: number) {
-  const x = t * 6;
-  const index = Math.floor(x);
-  const frac = x - index;
-  const blend = frac * frac * (3 - 2 * frac);
-  return noise(seed, index) + (noise(seed, index + 1) - noise(seed, index)) * blend;
+function ease(t: number) {
+  return t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
 }
 
-function tornOffset(seed: number, t: number, span: number) {
-  const wave = (smoothNoise(seed, t) - 0.5) * span * 0.08;
-  const swell = (smoothNoise(seed + 5, t * 0.42) - 0.5) * span * 0.045;
-  const fiberIndex = Math.floor(t * 42);
-  const fiberBlend = t * 42 - fiberIndex;
-  const fiber =
-    (noise(seed + 9, fiberIndex) * (1 - fiberBlend) + noise(seed + 9, fiberIndex + 1) * fiberBlend - 0.5) *
-    span *
-    0.012;
-  const tearSlot = Math.floor(t * 11);
-  const tear = noise(seed + 13, tearSlot) > 0.78 ? -span * (0.018 + noise(seed + 17, tearSlot) * 0.02) : 0;
-  return wave + swell + fiber + tear;
+function smoothNoise(seed: number, x: number) {
+  const left = Math.floor(x);
+  const t = x - left;
+  const blend = t * t * (3 - 2 * t);
+  return hash(seed, left) * (1 - blend) + hash(seed, left + 1) * blend;
 }
 
-function drawSheet(
-  ctx: CanvasRenderingContext2D,
-  edge: Edge,
-  progress: number,
-  seed: number,
-  color: string,
-  width: number,
-  height: number,
-) {
-  const steps = 96;
+function tearPoints(width: number, height: number, seed: number, narrow: boolean) {
+  const steps = Math.max(narrow ? 56 : 80, Math.round(width / (narrow ? 5 : 10)));
+  const startY = height * (narrow ? 0.41 : 0.33);
+  const endY = height * (narrow ? 0.59 : 0.67);
   const points: [number, number][] = [];
 
-  if (edge === "left" || edge === "right") {
-    const lead = progress * width;
-    for (let index = 0; index <= steps; index += 1) {
-      const t = index / steps;
-      const offset = tornOffset(seed, t, width);
-      const x = edge === "left" ? lead + offset : width - lead + offset;
-      points.push([x, t * height]);
-    }
-  } else {
-    const lead = progress * height;
-    for (let index = 0; index <= steps; index += 1) {
-      const t = index / steps;
-      const offset = tornOffset(seed, t, height);
-      const y = edge === "top" ? lead + offset : height - lead + offset;
-      points.push([t * width, y]);
-    }
+  for (let index = 0; index <= steps; index += 1) {
+    const t = index / steps;
+    const x = t * width;
+    const wander = (smoothNoise(seed, t * 5.1) - 0.5) * height * (narrow ? 0.032 : 0.046);
+    const chunk = (smoothNoise(seed + 4, t * 13) - 0.5) * height * 0.022;
+    const rough = (hash(seed + 7, index) - 0.5) * height * 0.01;
+    const nick = hash(seed + 9, Math.floor(index / 3)) > 0.8 ? (hash(seed + 10, index) - 0.5) * height * 0.024 : 0;
+    points.push([x, startY + (endY - startY) * t + wander + chunk + rough + nick]);
   }
+  return points;
+}
 
-  ctx.beginPath();
-  if (edge === "left" || edge === "right") ctx.moveTo(edge === "left" ? 0 : width, 0);
-  else ctx.moveTo(0, edge === "top" ? 0 : height);
-  ctx.lineTo(points[0][0], points[0][1]);
-  for (let index = 1; index < points.length - 1; index += 1) {
-    const current = points[index];
-    const next = points[index + 1];
-    ctx.quadraticCurveTo(current[0], current[1], (current[0] + next[0]) / 2, (current[1] + next[1]) / 2);
-  }
-  const last = points[points.length - 1];
-  ctx.lineTo(last[0], last[1]);
-  if (edge === "left" || edge === "right") ctx.lineTo(edge === "left" ? 0 : width, height);
-  else ctx.lineTo(width, edge === "top" ? 0 : height);
+function offsetEdge(edge: [number, number][], amount: number, seed: number) {
+  return edge.map(([x, y], index) => {
+    const prev = edge[Math.max(0, index - 1)];
+    const next = edge[Math.min(edge.length - 1, index + 1)];
+    const dx = next[0] - prev[0];
+    const dy = next[1] - prev[1];
+    const length = Math.hypot(dx, dy) || 1;
+    const ragged = amount * (0.72 + smoothNoise(seed, index / 2.4) * 0.5);
+    return [x - (dy / length) * ragged, y + (dx / length) * ragged] as [number, number];
+  });
+}
 
-  ctx.closePath();
+function fillPiece(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  edge: [number, number][],
+  side: "top" | "bottom",
+  color: string,
+) {
   ctx.fillStyle = color;
+  ctx.beginPath();
+  if (side === "top") {
+    ctx.moveTo(-width, -height);
+    ctx.lineTo(width * 2, -height);
+    for (let index = edge.length - 1; index >= 0; index -= 1) ctx.lineTo(edge[index][0], edge[index][1]);
+  } else {
+    ctx.moveTo(-width, height * 2);
+    ctx.lineTo(width * 2, height * 2);
+    for (let index = edge.length - 1; index >= 0; index -= 1) ctx.lineTo(edge[index][0], edge[index][1]);
+  }
+  ctx.closePath();
   ctx.fill();
 }
 
-function drawFrame(canvas: HTMLCanvasElement, frame: number) {
+function drawFiberBorder(
+  ctx: CanvasRenderingContext2D,
+  edge: [number, number][],
+  side: "top" | "bottom",
+  seed: number,
+  unit: number,
+) {
+  const outward = side === "top" ? 1 : -1;
+  const rim = offsetEdge(edge, outward * 11 * unit, seed);
+  ctx.fillStyle = FIBER;
+  ctx.beginPath();
+  edge.forEach(([x, y], index) => {
+    if (index === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  for (let index = rim.length - 1; index >= 0; index -= 1) ctx.lineTo(rim[index][0], rim[index][1]);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = FIBER;
+  ctx.lineCap = "round";
+  for (let index = 1; index < edge.length - 1; index += 1) {
+    if (hash(seed + 11, index) < 0.22) continue;
+    const [x, y] = edge[index];
+    const length = (7 + hash(seed + 12, index) * 16) * unit;
+    const tilt = (hash(seed + 13, index) - 0.5) * 1.2;
+    ctx.lineWidth = Math.max(0.8, (0.7 + hash(seed + 14, index)) * unit);
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.sin(tilt) * length * 0.45, y + outward * length);
+    ctx.stroke();
+  }
+}
+
+function drawLayer(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  edge: [number, number][],
+  side: "top" | "bottom",
+  unit: number,
+  seed: number,
+) {
+  const shift = side === "top" ? 14 * unit : -14 * unit;
+  const under = edge.map(([x, y]) => [x - 8 * unit, y + shift] as [number, number]);
+  fillPiece(ctx, width, height, under, side, PAPER_DEEP);
+  drawFiberBorder(ctx, under, side, seed + 20, unit);
+  fillPiece(ctx, width, height, edge, side, PAPER);
+  drawFiberBorder(ctx, edge, side, seed, unit);
+}
+
+function shifted(tear: [number, number][], topShift: number, bottomShift: number) {
+  return {
+    top: tear.map(([x, y]) => [x, y - topShift] as [number, number]),
+    bottom: tear.map(([x, y]) => [x, y + bottomShift] as [number, number]),
+  };
+}
+
+function drawCover(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  progress: number,
+  tear: [number, number][],
+  unit: number,
+) {
+  const closed = ease(progress);
+  const travel = height * 0.58;
+  const edges = shifted(tear, travel * (1 - closed), travel * (1 - closed));
+  drawLayer(ctx, width, height, edges.bottom, "bottom", unit, 31);
+  drawLayer(ctx, width, height, edges.top, "top", unit, 19);
+}
+
+function drawUncover(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  progress: number,
+  tear: [number, number][],
+  unit: number,
+  narrow: boolean,
+) {
+  const travel = Math.min(1, progress / 0.42);
+  const tip = ease(travel) * width;
+  const openSpan = height * (narrow ? 0.16 : 0.12);
+  const open = progress < 0.42 ? ease(progress / 0.42) * openSpan : openSpan;
+  const pull = progress < 0.5 ? 0 : ease((progress - 0.5) / 0.5) * height * 0.64;
+  const top: [number, number][] = [];
+  const bottom: [number, number][] = [];
+  const finished = tip >= width - 1;
+
+  for (const [x, y] of tear) {
+    const behind = x <= tip ? 1 : 0;
+    const lip = x <= tip ? Math.min(1, (tip - x) / Math.max(width * 0.12, 1)) : 0;
+    const gap = finished ? open + pull : behind * (open * (0.25 + 0.75 * lip) + pull);
+    top.push([x, y - gap]);
+    bottom.push([x, y + gap]);
+  }
+
+  drawLayer(ctx, width, height, bottom, "bottom", unit, 31);
+  drawLayer(ctx, width, height, top, "top", unit, 19);
+
+  if (!finished) {
+    const y = tear[Math.min(tear.length - 1, Math.round((tip / width) * (tear.length - 1)))]?.[1] ?? height * 0.5;
+    ctx.strokeStyle = FIBER;
+    ctx.lineWidth = Math.max(2, 2.6 * unit);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(tip - 8 * unit, y - 10 * unit);
+    ctx.lineTo(tip + 12 * unit, y);
+    ctx.lineTo(tip - 6 * unit, y + 11 * unit);
+    ctx.stroke();
+  }
+}
+
+function drawFrame(canvas: HTMLCanvasElement, frame: number, phase: "cover" | "uncover") {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const width = canvas.width;
   const height = canvas.height;
+  const unit = width / Math.max(window.innerWidth, 1);
+  const narrow = window.innerWidth < 700;
   const progress = frame / (FRAMES - 1);
+  const tear = tearPoints(width, height, 17, narrow);
   ctx.clearRect(0, 0, width, height);
-  if (frame <= 0) return;
-
-  if (progress >= 0.84) {
-    ctx.fillStyle = COVER;
-    ctx.fillRect(0, 0, width, height);
+  if (phase === "cover") {
+    if (frame <= 0) return;
+    drawCover(ctx, width, height, Math.min(1, progress), tear, unit);
     return;
   }
-
-  for (const sheet of SHEETS) {
-    const local = Math.max(0, (progress - sheet.delay) / (0.84 - sheet.delay));
-    if (local <= 0) continue;
-    drawSheet(ctx, sheet.edge, local * sheet.reach, sheet.seed, sheet.color, width, height);
-  }
+  if (progress >= 0.99) return;
+  drawUncover(ctx, width, height, progress, tear, unit, narrow);
 }
 
 function resize(canvas: HTMLCanvasElement) {
@@ -128,6 +222,7 @@ function resize(canvas: HTMLCanvasElement) {
 
 function waitFrames(
   canvas: HTMLCanvasElement,
+  phase: "cover" | "uncover",
   from: number,
   to: number,
   duration: number,
@@ -137,7 +232,7 @@ function waitFrames(
     const step = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
       const frame = Math.round(from + (to - from) * t);
-      drawFrame(canvas, frame);
+      drawFrame(canvas, frame, phase);
       if (t < 1) requestAnimationFrame(step);
       else resolve();
     };
@@ -157,21 +252,26 @@ const TabWipe = forwardRef<TabWipeHandle>(function TabWipe(_, ref) {
       }
 
       resize(canvas);
+      const nav = document.querySelector(".nav");
+      if (nav instanceof HTMLElement) {
+        document.documentElement.style.setProperty("--nav-lock-height", `${nav.offsetHeight}px`);
+      }
       canvas.classList.add("is-on");
       document.body.classList.add("wipe-lock");
 
-      return waitFrames(canvas, 0, FRAMES - 1, COVER_MS)
+      return waitFrames(canvas, "cover", 0, FRAMES - 1, COVER_MS)
         .then(() => {
-          drawFrame(canvas, FRAMES - 1);
+          drawFrame(canvas, FRAMES - 1, "cover");
           onCovered();
-          return new Promise((resolve) => window.setTimeout(resolve, 90));
+          return new Promise((resolve) => window.setTimeout(resolve, 80));
         })
-        .then(() => waitFrames(canvas, FRAMES - 1, 0, UNCOVER_MS))
+        .then(() => waitFrames(canvas, "uncover", 0, FRAMES - 1, UNCOVER_MS))
         .finally(() => {
           const ctx = canvas.getContext("2d");
           ctx?.clearRect(0, 0, canvas.width, canvas.height);
           canvas.classList.remove("is-on");
           document.body.classList.remove("wipe-lock");
+          document.documentElement.style.removeProperty("--nav-lock-height");
         });
     },
   }));

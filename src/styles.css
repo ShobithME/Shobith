@@ -120,6 +120,13 @@ h3 { font-size: clamp(1.35rem, 3vw, 2rem); }
   pointer-events: auto;
 }
 body.wipe-lock { overflow: hidden; }
+body.wipe-lock .site { padding-top: var(--nav-lock-height, 0px); }
+body.wipe-lock .nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+}
 .section.is-rising > * {
   animation: rise-in 0.56s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
