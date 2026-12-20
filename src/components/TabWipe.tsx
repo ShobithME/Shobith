@@ -9,8 +9,6 @@ const COVER_MS = 980;
 const UNCOVER_MS = 980;
 const PURPLE = "#785bc9";
 const PINK = "#e87acd";
-const PINK_GLINT = "#f3aee0";
-const SHADOW = "rgba(42, 18, 78, 0.62)";
 
 function hash(seed: number, index: number) {
   const value = Math.sin(seed * 12.9898 + index * 78.233) * 43758.5453;
@@ -127,7 +125,7 @@ function bottomShape(width: number, height: number, grow: number, narrow: boolea
   return { left: baseLeft, right: baseRight, edge, leftSide, rightSide };
 }
 
-function pathTop(ctx: CanvasRenderingContext2D, shape: ReturnType<typeof topShape>) {
+function fillTop(ctx: CanvasRenderingContext2D, shape: ReturnType<typeof topShape>) {
   ctx.beginPath();
   ctx.moveTo(shape.left, -12);
   ctx.lineTo(shape.right, -12);
@@ -135,15 +133,11 @@ function pathTop(ctx: CanvasRenderingContext2D, shape: ReturnType<typeof topShap
   for (const [x, y] of shape.edge) ctx.lineTo(x, y);
   for (const [x, y] of shape.leftSide) ctx.lineTo(x, y);
   ctx.closePath();
+  ctx.fill();
 }
 
-function pathBottom(
-  ctx: CanvasRenderingContext2D,
-  height: number,
-  shape: ReturnType<typeof bottomShape>,
-  reset = true,
-) {
-  if (reset) ctx.beginPath();
+function fillBottom(ctx: CanvasRenderingContext2D, height: number, shape: ReturnType<typeof bottomShape>) {
+  ctx.beginPath();
   ctx.moveTo(shape.left, height + 12);
   ctx.lineTo(shape.right, height + 12);
   for (const [x, y] of shape.rightSide) ctx.lineTo(x, y);
@@ -152,15 +146,6 @@ function pathBottom(
   }
   for (const [x, y] of shape.leftSide) ctx.lineTo(x, y);
   ctx.closePath();
-}
-
-function fillTop(ctx: CanvasRenderingContext2D, shape: ReturnType<typeof topShape>) {
-  pathTop(ctx, shape);
-  ctx.fill();
-}
-
-function fillBottom(ctx: CanvasRenderingContext2D, height: number, shape: ReturnType<typeof bottomShape>) {
-  pathBottom(ctx, height, shape);
   ctx.fill();
 }
 
@@ -221,117 +206,6 @@ function sealMeeting(
   flush();
 }
 
-function dripStretch(progress: number, index: number, seed: number) {
-  const delay = hash(seed, index) * 0.22;
-  const speed = 0.75 + hash(seed + 3, index) * 0.7;
-  return ease(Math.max(0, Math.min(1, (progress - delay) * speed)));
-}
-
-function drawPaintDrip(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  root: number,
-  length: number,
-  baseWidth: number,
-  direction: 1 | -1,
-) {
-  if (length < 2 || baseWidth < 2) return;
-  const stretch = Math.max(0, Math.min(1, length / (baseWidth * 2.8)));
-  const neck = baseWidth * (1 - stretch * 0.08);
-  const tip = Math.max(neck * 0.9, baseWidth * 0.78);
-  const reach = Math.max(length, tip + 3);
-  const tipCenter = root + direction * (reach - tip);
-
-  ctx.save();
-  ctx.shadowColor = SHADOW;
-  ctx.shadowBlur = 12;
-  ctx.shadowOffsetX = 0;
-  ctx.shadowOffsetY = direction * 4;
-  ctx.lineCap = "round";
-  ctx.strokeStyle = PINK;
-  ctx.fillStyle = PINK;
-  ctx.lineWidth = neck;
-  ctx.beginPath();
-  ctx.moveTo(x, root - direction * 3);
-  ctx.lineTo(x, tipCenter);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(x, tipCenter, tip, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  ctx.fillStyle = PINK_GLINT;
-  ctx.beginPath();
-  ctx.ellipse(
-    x - tip * 0.26,
-    tipCenter - direction * tip * 0.18,
-    tip * 0.38,
-    tip * 0.22,
-    0,
-    0,
-    Math.PI * 2,
-  );
-  ctx.fill();
-  ctx.strokeStyle = "rgba(243, 174, 224, 0.9)";
-  ctx.lineWidth = Math.max(1.5, neck * 0.18);
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(x - neck * 0.22, root + direction * reach * 0.16);
-  ctx.lineTo(x - neck * 0.18, tipCenter - direction * tip * 0.1);
-  ctx.stroke();
-}
-
-function drawEdgeDrips(
-  ctx: CanvasRenderingContext2D,
-  width: number,
-  height: number,
-  edge: [number, number][],
-  progress: number,
-  narrow: boolean,
-  direction: 1 | -1,
-  seed: number,
-) {
-  const count = narrow ? 8 : 13;
-  const baseWidth = width * (narrow ? 0.03 : 0.013);
-  for (let index = 0; index < count; index += 1) {
-    const t = (index + 0.45 + hash(seed, index) * 0.2) / count;
-    const x = t * width;
-    const root = edgeY(edge, x);
-    if (root == null) continue;
-    const reach = 0.55 + hash(seed + 5, index) * 0.7;
-    const length = height * (narrow ? 0.03 : 0.042) * reach * dripStretch(progress, index, seed);
-    drawPaintDrip(ctx, x, root, length, baseWidth * (0.75 + hash(seed + 7, index) * 0.55), direction);
-  }
-}
-
-function withPaintShadow(ctx: CanvasRenderingContext2D, offsetY: number, draw: () => void) {
-  ctx.save();
-  ctx.shadowColor = SHADOW;
-  ctx.shadowBlur = 32;
-  ctx.shadowOffsetX = 0;
-  ctx.shadowOffsetY = offsetY;
-  ctx.fillStyle = PINK;
-  draw();
-  ctx.restore();
-}
-
-function paintSheen(ctx: CanvasRenderingContext2D, width: number, height: number) {
-  const sheen = ctx.createLinearGradient(width * 0.08, 0, width * 0.72, height);
-  sheen.addColorStop(0, "rgba(244, 182, 228, 0)");
-  sheen.addColorStop(0.34, "rgba(252, 220, 242, 0.78)");
-  sheen.addColorStop(0.48, "rgba(244, 182, 228, 0.22)");
-  sheen.addColorStop(1, "rgba(244, 182, 228, 0)");
-  ctx.fillStyle = sheen;
-  ctx.fillRect(0, 0, width, height);
-  const glint = ctx.createLinearGradient(width * 0.18, 0, width * 0.46, height * 0.7);
-  glint.addColorStop(0, "rgba(255, 232, 246, 0)");
-  glint.addColorStop(0.46, "rgba(246, 186, 226, 0.72)");
-  glint.addColorStop(0.54, "rgba(243, 174, 224, 0.18)");
-  glint.addColorStop(1, "rgba(255, 232, 246, 0)");
-  ctx.fillStyle = glint;
-  ctx.fillRect(0, 0, width, height);
-}
-
 function drawCover(
   ctx: CanvasRenderingContext2D,
   width: number,
@@ -341,30 +215,15 @@ function drawCover(
 ) {
   ctx.fillStyle = PURPLE;
   ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = PINK;
   const bottom = bottomShape(width, height, progress, narrow);
   const top = topShape(width, height, progress, narrow);
-  withPaintShadow(ctx, -8, () => fillBottom(ctx, height, bottom));
-  withPaintShadow(ctx, 10, () => fillTop(ctx, top));
-  ctx.fillStyle = PINK;
+  fillBottom(ctx, height, bottom);
+  fillTop(ctx, top);
   if (progress > 0.52) sealMeeting(ctx, width, height, top, bottom);
-  ctx.save();
-  ctx.shadowColor = SHADOW;
-  ctx.shadowBlur = 16;
-  ctx.shadowOffsetY = 6;
-  drawEdgeDrips(ctx, width, height, top.edge, progress, narrow, 1, 11);
-  ctx.shadowOffsetY = -6;
-  drawEdgeDrips(ctx, width, height, bottom.edge, progress, narrow, -1, 29);
-  ctx.restore();
-  ctx.save();
-  pathTop(ctx, top);
-  pathBottom(ctx, height, bottom, false);
-  ctx.clip();
-  paintSheen(ctx, width, height);
-  ctx.restore();
-  if (progress >= 0.9) {
+  if (progress >= 0.66) {
     ctx.fillStyle = PINK;
     ctx.fillRect(0, 0, width, height);
-    paintSheen(ctx, width, height);
   }
 }
 
@@ -398,43 +257,19 @@ function drawUncover(
   const topEdge = seam.map(([x, y]) => [x, y + overlap - pull * height * 0.78] as [number, number]);
   const bottomEdge = seam.map(([x, y]) => [x, y - overlap + pull * height * 0.78] as [number, number]);
 
-  withPaintShadow(ctx, -8, () => {
-    ctx.beginPath();
-    ctx.moveTo(-8, height + 8);
-    ctx.lineTo(width + 8, height + 8);
-    for (let index = bottomEdge.length - 1; index >= 0; index -= 1) ctx.lineTo(bottomEdge[index][0], bottomEdge[index][1]);
-    ctx.closePath();
-    ctx.fill();
-  });
-  withPaintShadow(ctx, 10, () => {
-    ctx.beginPath();
-    ctx.moveTo(-8, -8);
-    ctx.lineTo(width + 8, -8);
-    for (let index = topEdge.length - 1; index >= 0; index -= 1) ctx.lineTo(topEdge[index][0], topEdge[index][1]);
-    ctx.closePath();
-    ctx.fill();
-  });
-  ctx.save();
-  ctx.shadowColor = SHADOW;
-  ctx.shadowBlur = 16;
-  ctx.shadowOffsetY = 6;
-  drawEdgeDrips(ctx, width, height, topEdge, 0.2 + pull * 0.7, narrow, 1, 11);
-  ctx.shadowOffsetY = -6;
-  drawEdgeDrips(ctx, width, height, bottomEdge, 0.2 + pull * 0.7, narrow, -1, 29);
-  ctx.restore();
-  ctx.save();
+  ctx.fillStyle = PINK;
+  ctx.beginPath();
+  ctx.moveTo(-8, height + 8);
+  ctx.lineTo(width + 8, height + 8);
+  for (let index = bottomEdge.length - 1; index >= 0; index -= 1) ctx.lineTo(bottomEdge[index][0], bottomEdge[index][1]);
+  ctx.closePath();
+  ctx.fill();
   ctx.beginPath();
   ctx.moveTo(-8, -8);
   ctx.lineTo(width + 8, -8);
   for (let index = topEdge.length - 1; index >= 0; index -= 1) ctx.lineTo(topEdge[index][0], topEdge[index][1]);
   ctx.closePath();
-  ctx.moveTo(-8, height + 8);
-  ctx.lineTo(width + 8, height + 8);
-  for (let index = bottomEdge.length - 1; index >= 0; index -= 1) ctx.lineTo(bottomEdge[index][0], bottomEdge[index][1]);
-  ctx.closePath();
-  ctx.clip();
-  paintSheen(ctx, width, height);
-  ctx.restore();
+  ctx.fill();
 }
 
 function drawFrame(canvas: HTMLCanvasElement, frame: number, phase: "cover" | "uncover") {
