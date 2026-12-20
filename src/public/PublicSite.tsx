@@ -3,11 +3,13 @@ import { siteContent } from "../../content";
 import LegoText from "../components/LegoText";
 import QuoteRotator from "../components/QuoteRotator";
 import SamuraiDuel from "../components/SamuraiDuel";
+import WritingFeed from "../components/WritingFeed";
 import { useTheme } from "../hooks/useTheme";
 
 const NAV = [
   ["Work", "work"],
   ["Projects", "projects"],
+  ["Writing", "writing"],
   ["About", "about"],
 ] as const;
 
@@ -143,10 +145,18 @@ export default function PublicSite() {
         </div>
       </section>
 
+      <section className="section writing" id="writing">
+        <div className="section-head">
+          <p className="kicker">03 / Writing</p>
+          <LegoText as="h2" text="Writing" />
+        </div>
+        <WritingFeed />
+      </section>
+
       <section className="section about" id="about">
         <div className="about-grid">
           <div>
-            <p className="kicker">03 / About</p>
+            <p className="kicker">04 / About</p>
             <LegoText as="h2" text="One portfolio, one name." />
             <p className="about-bio">{settings.aboutBio}</p>
             <p className="about-connection">{settings.aboutConnection}</p>

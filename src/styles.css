@@ -92,7 +92,7 @@ h3 { font-size: clamp(1.35rem, 3vw, 2rem); }
 .nav-actions { display: flex; gap: 0.5rem; }
 .menu-btn { display: none; }
 
-#top, #work, #projects, #about { scroll-margin-top: 4.6rem; }
+#top, #work, #projects, #about, #writing { scroll-margin-top: 4.6rem; }
 
 .hero {
   position: relative;
@@ -498,6 +498,40 @@ input, textarea {
   padding: 0.85rem 0.95rem;
 }
 .fine { color: var(--muted); }
+.writing { padding-top: 5.2rem; }
+.writing .section-head { margin-bottom: 1.15rem; }
+.writing-intro {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 42rem;
+  margin-bottom: 1.2rem;
+}
+.writing-intro .ghost-btn {
+  justify-self: start;
+  width: fit-content;
+}
+.writing-intro p,
+.writing-status,
+.writing-card p { color: var(--muted); }
+.writing-status a,
+.writing-card h3 a { color: var(--text); }
+.writing-list { display: grid; gap: 1.2rem; }
+.writing-card {
+  display: grid;
+  gap: 0.55rem;
+  padding: 1.2rem 1.3rem;
+  border: 2px solid var(--line);
+  border-radius: 1.6rem;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.writing-card h3 { margin: 0; }
+.writing-subtitle {
+  color: var(--text);
+  font-weight: 700;
+}
+.writing-card .solid-btn { justify-self: start; }
+
 .footer {
   display: flex;
   justify-content: space-between;
