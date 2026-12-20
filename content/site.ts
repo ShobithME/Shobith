@@ -8,8 +8,10 @@ export const settings: SiteSettings = {
     "I am Shobith. This site is my portfolio — the work I put out, the repos behind it, and the places to find me.",
   aboutConnection:
     "Two public projects sit at the centre of the work: Subsight and aura-inspector. Both live on GitHub, and aura-inspector is also live on the web.",
-  roleTitle: "Senior Quality Control Media Engineer",
-  roleCompany: "Deluxe",
+  roleTitle: "Senior Quality Control Engineer",
+  roleCompany: "Deluxe Entertainment",
+  roleOverview:
+    "Responsible for quality assurance and mastering of premium media content for leading global entertainment studios. Experienced in Linear QC, Package QC, Mastering QC, HDR, SDR, Dolby Vision, 5.1 audio, metadata, subtitle validation and technical compliance. Focused on delivering broadcast ready content while exploring workflow automation and AI driven quality inspection solutions.",
   githubUsername: "ShobithME",
   githubUrl: "https://github.com/ShobithME",
   instagramHandle: "shobith_lark",

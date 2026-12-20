@@ -7,7 +7,7 @@ Edit `site.ts` to update the public site, then commit the change.
 - GitHub username and profile URL
 - Instagram handle and URL
 - LinkedIn profile URL
-- Current role title and company
+- Current role title, company, and overview
 - Portfolio projects: Subsight and aura-inspector
 
 About social links are GitHub, Instagram, and LinkedIn.

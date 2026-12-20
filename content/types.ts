@@ -17,6 +17,7 @@ export type SiteSettings = {
   aboutConnection: string;
   roleTitle: string;
   roleCompany: string;
+  roleOverview: string;
   githubUsername: string;
   githubUrl: string;
   instagramHandle: string;

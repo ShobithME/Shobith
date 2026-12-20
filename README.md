@@ -20,7 +20,7 @@ npm start
 
 Public copy and project links live in version-controlled files. Edit these, then commit the change:
 
-- `content/site.ts` — name, hero, About, current role, GitHub, Instagram, LinkedIn, and portfolio projects
+- `content/site.ts` — name, hero, About, current role and overview, GitHub, Instagram, LinkedIn, and portfolio projects
 - `content/quotes.ts` — rotating positive philosophical quotes and authors
 - `public/media/github-avatar.png` — GitHub avatar
 

@@ -48,9 +48,8 @@ export default function PublicSite() {
         <a className="role-card" href={settings.linkedinUrl} target="_blank" rel="noreferrer">
           <p className="kicker">Now</p>
           <h2>{settings.roleTitle}</h2>
-          <p>
-            {settings.roleCompany} · LinkedIn
-          </p>
+          <p className="role-company">{settings.roleCompany} · LinkedIn</p>
+          <p className="role-overview">{settings.roleOverview}</p>
         </a>
         <div className="hero-actions">
           <a className="solid-btn" href="#work">

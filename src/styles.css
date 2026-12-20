@@ -181,19 +181,30 @@ h3 { font-size: clamp(1.35rem, 3vw, 2rem); }
 .hero-actions, .card-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .role-card {
   display: block;
-  max-width: 36rem;
+  max-width: 42rem;
   margin: 0 0 1.1rem;
   padding: 1rem 1.15rem;
   border: 2px solid var(--line);
   border-radius: 1.3rem;
   background: linear-gradient(120deg, rgba(139, 92, 246, 0.28), rgba(92, 242, 255, 0.1));
+  overflow: visible;
 }
 .role-card h2 {
   margin-bottom: 0.25rem;
   font-size: clamp(1.2rem, 3vw, 1.65rem);
-  line-height: 1.15;
+  line-height: 1.2;
+  overflow: visible;
 }
-.role-card p:last-child { margin: 0; color: var(--muted); }
+.role-company { margin: 0 0 0.75rem; color: var(--muted); }
+.role-overview {
+  margin: 0;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.55;
+  overflow: visible;
+  overflow-wrap: break-word;
+}
 .sticker {
   position: absolute;
   padding: 0.55rem 0.9rem;
@@ -398,6 +409,9 @@ input, textarea {
   .hero h1 { font-size: clamp(2.4rem, 12vw, 3.6rem); }
   .quote-rotator { max-width: 100%; }
   .quote-rotator p { font-size: 1.12rem; }
+  .role-card { max-width: 100%; }
+  .role-card h2 { font-size: 1.28rem; }
+  .role-overview { font-size: 0.98rem; }
   .hero-orb-a {
     right: -18%;
     top: 46%;
