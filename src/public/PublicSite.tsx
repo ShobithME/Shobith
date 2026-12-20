@@ -24,6 +24,8 @@ export default function PublicSite() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<string | null>(null);
   const [rising, setRising] = useState<string | null>(null);
+  const [touchPlay, setTouchPlay] = useState(false);
+  const [gameActive, setGameActive] = useState(false);
   const wipeRef = useRef<TabWipeHandle>(null);
   const switching = useRef(false);
   const { settings, repos, projects, quotes, game } = siteContent;
@@ -31,6 +33,17 @@ export default function PublicSite() {
   useEffect(() => {
     const hash = window.location.hash.replace("#", "");
     if (NAV.some(([, id]) => id === hash)) setActiveTab(hash);
+  }, []);
+
+  useEffect(() => {
+    const media = window.matchMedia("(pointer: coarse)");
+    const update = () => {
+      setTouchPlay(media.matches);
+      if (!media.matches) setGameActive(false);
+    };
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
   }, []);
 
   useEffect(() => {
@@ -227,7 +240,12 @@ export default function PublicSite() {
             </a>
             .
           </p>
-          <div className="game-frame-wrap">
+          {touchPlay && gameActive && (
+            <button className="ghost-btn game-scroll-btn" type="button" onClick={() => setGameActive(false)}>
+              Done playing — scroll the page
+            </button>
+          )}
+          <div className={touchPlay && !gameActive ? "game-frame-wrap is-scrollable" : "game-frame-wrap"}>
             <iframe
               className="game-frame"
               src={game.playUrl}
@@ -235,6 +253,11 @@ export default function PublicSite() {
               allow="autoplay; fullscreen; gamepad"
               allowFullScreen
             />
+            {touchPlay && !gameActive && (
+              <button className="game-play-gate" type="button" onClick={() => setGameActive(true)}>
+                <span>Tap to play</span>
+              </button>
+            )}
           </div>
         </div>
       </section>

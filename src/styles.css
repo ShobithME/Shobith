@@ -471,6 +471,7 @@ body.wipe-lock .nav {
   text-underline-offset: 0.18em;
 }
 .game-frame-wrap {
+  position: relative;
   width: 100%;
   max-width: 100%;
   overflow: hidden;
@@ -479,6 +480,28 @@ body.wipe-lock .nav {
   background: #1a0f0a;
   box-shadow: var(--shadow);
 }
+.game-frame-wrap.is-scrollable .game-frame { pointer-events: none; }
+.game-play-gate {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: rgba(18, 6, 28, 0.28);
+  color: #14081f;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.game-play-gate span {
+  display: inline-flex;
+  padding: 0.75rem 1.15rem;
+  border-radius: 999px;
+  background: var(--lime);
+  color: #14081f;
+  font-weight: 800;
+}
+.game-scroll-btn { justify-self: start; width: fit-content; }
 .game-frame {
   display: block;
   width: 100%;
