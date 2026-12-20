@@ -2,6 +2,7 @@ const FEED_URL = "https://diarioduet.substack.com/feed";
 const PUBLICATION_URL = "https://diarioduet.substack.com";
 const CACHE_MS = 5 * 60 * 1000;
 const EXCERPT_LENGTH = 220;
+const MAX_POSTS = 2;
 
 let cache = null;
 
@@ -46,7 +47,12 @@ function excerptFrom(item) {
   return `${(cut > 80 ? sliced.slice(0, cut) : sliced).trim()}…`;
 }
 
-function parseFeed(xml) {
+function publishedTime(value) {
+  const time = Date.parse(value);
+  return Number.isNaN(time) ? 0 : time;
+}
+
+export function parseFeed(xml) {
   const channel = xml.match(/<channel>([\s\S]*?)<\/channel>/i)?.[1] ?? xml;
   const items = [...channel.matchAll(/<item>([\s\S]*?)<\/item>/gi)].map((match) => match[1]);
   return {
@@ -60,7 +66,9 @@ function parseFeed(xml) {
         subtitle: tag(item, "description"),
         excerpt: excerptFrom(item),
       }))
-      .filter((post) => post.title && post.url),
+      .filter((post) => post.title && post.url)
+      .sort((a, b) => publishedTime(b.publishedAt) - publishedTime(a.publishedAt))
+      .slice(0, MAX_POSTS),
   };
 }
 
