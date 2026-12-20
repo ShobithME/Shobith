@@ -3,7 +3,7 @@
 Edit `site.ts` to update the public site, then commit the change.
 
 - Name, hero, About
-- Philosophical quotes and authors in `quotes.ts`
+- Positive philosophical quotes and authors in `quotes.ts`
 - GitHub username and profile URL
 - Instagram handle and URL
 - LinkedIn profile URL

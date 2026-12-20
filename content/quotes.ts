@@ -5,59 +5,59 @@ export type PhilosophicalQuote = {
 
 export const quotes: PhilosophicalQuote[] = [
   {
-    text: "The unexamined life is not worth living.",
-    author: "Socrates, as recorded in Plato's Apology",
+    text: "Be not afraid of life.",
+    author: "William James, Is Life Worth Living?",
   },
   {
-    text: "Men are disturbed not by things, but by the views which they take of things.",
-    author: "Epictetus, Enchiridion",
+    text: "Believe that life is worth living, and your belief will help create the fact.",
+    author: "William James, Is Life Worth Living?",
   },
   {
-    text: "Such as are thy habitual thoughts, such also will be the character of thy mind; for the soul is dyed by the thoughts.",
-    author: "Marcus Aurelius, Meditations",
+    text: "In the middle of winter I at last discovered that there was in me an invincible summer.",
+    author: "Albert Camus, Return to Tipasa",
   },
   {
-    text: "It is not that we have a short space of time, but that we waste much of it.",
+    text: "She has shown herself kindly; life, if you know how to use it, is long.",
     author: "Seneca, On the Shortness of Life",
   },
   {
-    text: "What you do not want done to yourself, do not do to others.",
+    text: "The journey of a thousand li commenced with a single step.",
+    author: "Laozi, Tao Te Ching",
+  },
+  {
+    text: "Is it not pleasant to learn with a constant perseverance and application?",
     author: "Confucius, Analects",
   },
   {
-    text: "I think, therefore I am.",
-    author: "René Descartes, Discourse on the Method",
+    text: "Is it not delightful to have friends coming from distant quarters?",
+    author: "Confucius, Analects",
   },
   {
-    text: "What does not destroy me, makes me stronger.",
-    author: "Friedrich Nietzsche, Twilight of the Idols",
-  },
-  {
-    text: "If we have our own why of life, we shall get along with almost any how.",
-    author: "Friedrich Nietzsche, Twilight of the Idols",
-  },
-  {
-    text: "The limits of my language mean the limits of my world.",
-    author: "Ludwig Wittgenstein, Tractatus Logico-Philosophicus",
-  },
-  {
-    text: "It is perfectly true, as the philosophers say, that life must be understood backwards. But they forget the other proposition, that it must be lived forwards.",
-    author: "Søren Kierkegaard, Journals",
-  },
-  {
-    text: "Two things fill the mind with ever new and increasing admiration and awe, the oftener and the more steadily we reflect on them: the starry heavens above and the moral law within.",
-    author: "Immanuel Kant, Critique of Practical Reason",
-  },
-  {
-    text: "Death, therefore, the most awful of evils, is nothing to us, seeing that, when we are, death is not come, and, when death is come, we are not.",
-    author: "Epicurus, Letter to Menoeceus",
+    text: "Within is the fountain of good, and it will ever bubble up, if thou wilt ever dig.",
+    author: "Marcus Aurelius, Meditations",
   },
   {
     text: "He who knows other men is discerning; he who knows himself is intelligent.",
     author: "Laozi, Tao Te Ching",
   },
   {
-    text: "Man is condemned to be free.",
-    author: "Jean-Paul Sartre, Existentialism Is a Humanism",
+    text: "The happy man lives well and does well.",
+    author: "Aristotle, Nicomachean Ethics",
+  },
+  {
+    text: "Nothing can bring you peace but yourself.",
+    author: "Ralph Waldo Emerson, Self-Reliance",
+  },
+  {
+    text: "Associate with those who will make a better man of you.",
+    author: "Seneca, Moral Letters",
+  },
+  {
+    text: "The process is mutual; for men learn while they teach.",
+    author: "Seneca, Moral Letters",
+  },
+  {
+    text: "He who overcomes others is strong; he who overcomes himself is mighty.",
+    author: "Laozi, Tao Te Ching",
   },
 ];
